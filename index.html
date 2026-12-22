@@ -4,7 +4,7 @@
 <meta name="description" content="Daily training plan and to-dos"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#bd3b24"><meta name="apple-mobile-web-app-title" content="Forge"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2)}@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2)}@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-condensed-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2)}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#190f0d);--ink:light-dark(#1f1210,#f7ebe8);--mut:light-dark(#6d5854,#bfa7a2);--line:light-dark(#e6d9d6,#45302c);--soft:light-dark(#f8efed,#291a17);--track:light-dark(#bd3b24,#84291a);--deep:light-dark(#8c2513,#561508);--act:light-dark(#1c3a9e,#a9baff);--onact:light-dark(#fff,#0d1640)}
@@ -13,7 +13,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
 h2{font-size:32px}p{margin:0}.mut{color:var(--mut);font-size:15px}
-.w{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+.w{max-width:760px;margin:auto;padding-left:max(16px,3vw,env(safe-area-inset-left,0px));padding-right:max(16px,3vw,env(safe-area-inset-right,0px))}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:0 16px;font-weight:600}
 button.go{background:var(--act);color:var(--onact)}
@@ -25,7 +25,7 @@ input,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-
 </style></head><body>
 
 <style>
-.track{background:var(--track);color:#fff;padding-top:20px}
+.track{background:var(--track);color:#fff;padding-top:calc(20px + env(safe-area-inset-top,0px))}
 .track h1{font-size:clamp(46px,11vw,72px)}.track p{font-size:17px}
 .nav button{background:var(--deep);color:#fff;min-width:44px;padding:0 13px}
 .track :focus-visible{outline-color:#fff}
@@ -42,8 +42,7 @@ input,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-
 
 <style>
 #msg{background:var(--soft);padding-block:12px}
-.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px clamp(28px,5vw,64px);padding-block:30px 40px}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.two{padding-block:30px 40px}
 ul{list-style:none;margin:0;padding:0}
 .ck{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
 .ck label{flex:1;display:flex;gap:14px;align-items:center;padding:10px 0;cursor:pointer;overflow-wrap:anywhere;font-size:17px;line-height:1.3;min-height:48px}
@@ -69,16 +68,16 @@ summary::after{content:"+";margin-left:auto;font-size:22px}[open]>summary::after
 .ses{display:block;width:100%;text-align:left;padding:12px 16px;margin-top:10px;font-weight:400;overflow-wrap:anywhere;white-space:pre-line}
 .ses b{font-weight:600;font-size:18px}
 #newS{margin-top:14px;width:100%}
-.all{border-top:1px solid var(--line);padding-block:12px 80px}
+.all{border-top:1px solid var(--line);padding-block:12px calc(100px + env(safe-area-inset-bottom,0px))}
 .wks{display:grid;gap:8px;margin-top:8px}.wks>div{display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr));gap:4px;align-items:center;font-size:14px}
 .wks span{text-align:center}.wks span:first-child{text-align:left}.wks button{padding:0;font-weight:500}.wks .f{background:var(--track);color:#fff}.wks .h{background:light-dark(#f0b9ad,#5d3027)}.wks [aria-pressed=true]{outline:3px solid var(--act);outline-offset:-3px}
 </style>
 <div id="warn" hidden><div class="w row sp"><span id="warnT"></span><button id="warnB">Try again</button></div></div>
 <p id="msg" role="status"><span class="w" style="display:block">Loading your saved days…</span></p>
 <main class="w two">
-  <section><div id="setup" hidden><h2>When does week 1 start?</h2><p>The plan runs for four weeks from a Monday.</p><div class="row"><button id="w0"></button><button class="go" id="w1"></button></div></div>
+  <section id="pT" role="tabpanel" aria-labelledby="tabT"><div id="setup" hidden><h2>When does week 1 start?</h2><p>The plan runs for four weeks from a Monday.</p><div class="row"><button id="w0"></button><button class="go" id="w1"></button></div></div>
     <h2>Training</h2><div id="plan"></div><div id="sess"></div><button id="newS">Add additional work</button><button id="imp" style="margin-top:8px;width:100%">Import Peloton file</button></section>
-  <section><h2>To-dos</h2><ul id="todos" style="margin-top:6px"></ul><p class="mut" id="noTodo" hidden style="margin-top:12px">No to-dos for this day yet. Set one to repeat if you do it every day.</p>
+  <section id="pD" role="tabpanel" aria-labelledby="tabD" hidden><h2>To-dos</h2><ul id="todos" style="margin-top:6px"></ul><p class="mut" id="noTodo" hidden style="margin-top:12px">No to-dos for this day yet. Set one to repeat if you do it every day.</p>
     <form id="add"><div class="row"><input id="title" aria-label="New to-do" placeholder="Add a to-do" maxlength="200" autocomplete="off"><button class="go">Add</button></div><div id="rep"></div></form></section>
 </main>
 <section class="w all"><details id="whole"><summary>The four weeks</summary><div class="wks" id="wks"></div><button id="chg" style="margin-top:14px">Change start date</button></details>
@@ -95,7 +94,7 @@ summary::after{content:"+";margin-left:auto;font-size:22px}[open]>summary::after
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);padding:20px;overflow-y:auto}
 dialog::backdrop{background:#1f1210a8}
 dialog form{display:grid;gap:16px}dialog label{display:grid;gap:5px;font-weight:500}input[type=date]{appearance:none}
-#toast{position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:12px;align-items:center;min-height:52px;z-index:9}
+#toast{position:fixed;inset:auto 16px calc(84px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:12px;align-items:center;min-height:52px;z-index:9}
 #toast button{background:none;color:inherit;text-decoration:underline}
 </style>
 <dialog id="dT"><form id="fT"><h2>Edit to-do</h2><label>To-do<input id="tT" maxlength="200" required></label><div id="repT"></div>
@@ -116,6 +115,14 @@ select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid 
   <input type="file" id="iF" accept=".csv,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel" aria-label="Peloton CSV file">
   <p id="iM" role="status" hidden></p><div id="iL"></div>
   <div class="row" style="justify-content:flex-end"><button type="button" data-x>Cancel</button><button class="go" id="iG" hidden>Import</button></div></form></dialog>
+<style>
+#tabs{position:fixed;inset:auto 0 0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#tabs>div{max-width:760px;margin:auto;display:grid;grid-template-columns:1fr 1fr}
+#tabs button{background:none;border-radius:0;min-height:64px;display:flex;gap:9px;align-items:center;justify-content:center;font-size:17px;color:var(--mut);border-top:4px solid transparent}
+#tabs [aria-selected=true]{color:var(--ink);border-color:var(--track)}#tabs button:focus-visible{outline-offset:-4px}
+#tabs b{background:var(--soft);color:var(--ink);border-radius:99px;min-width:26px;padding:1px 8px;font-size:14px}#tabs [aria-selected=true] b{background:var(--track);color:#fff}
+</style>
+<nav id="tabs"><div role="tablist" aria-label="Pages"><button id="tabT" role="tab" aria-controls="pT" aria-selected="true">Training<b id="nT" hidden></b></button><button id="tabD" role="tab" aria-controls="pD" aria-selected="false">To-dos<b id="nD" hidden></b></button></div></nav>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script>
@@ -153,7 +160,7 @@ const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],TYPES=['Strength class','Mo
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null};
 let sel=now(),seen=sel,tasks=[],ses=[],months={},cfg={},cfgSeen=false,L=null,db=null,ready={};
 const ov=new Map(),chain={},openD=new Set();
-let rep={k:'once',days:[]},repT=rep,editT=null,editS=null,editG=null,open=null;
+let rep={k:'once',days:[]},repT=rep,editT=null,editS=null,editG=null,open=null,tab='T';
 
 // saving
 let tt;function toast(m,undo){const t=$('toast'),b=t.lastElementChild;(document.querySelector('dialog[open]')||document.body).append(t);t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:4500)}
@@ -280,8 +287,9 @@ const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 function draw(){const f=document.activeElement?.id,n=now(),w=week(sel),b=blocks(sel),l=list(sel).sort((a,b)=>a.at-b.at);
   $('wk').textContent=w>=1&&w<=4?`Week ${w} of 4`:'Your training plan';$('day').textContent=fmt(sel,{weekday:'long'});
   $('date').textContent=(sel===n?'Today, ':'')+fmt(sel,{day:'numeric',month:'long',...(sel.slice(0,4)!==n.slice(0,4)&&{year:'numeric'})});$('today').hidden=sel===n;
-  const all=b.length+l.length,c=b.filter(x=>bDone(x,sel)).length+l.filter(t=>isDone(t,sel)).length;
-  $('bar').style.width=(all?c/all*100:0)+'%';$('count').textContent=all?(c===all?'Everything done':c+' of '+all+' done'):'Nothing planned';
+  const bd=b.filter(x=>bDone(x,sel)).length,ld=l.filter(t=>isDone(t,sel)).length,T=tab==='T',all=T?b.length:l.length,c=T?bd:ld;
+  for(const[k,left]of[['T',b.length-bd],['D',l.length-ld]]){const e=$('n'+k);e.hidden=!left;e.textContent=left;e.setAttribute('aria-label',left+' left');$('tab'+k).setAttribute('aria-selected',tab===k);$('p'+k).hidden=tab!==k}$('whole').hidden=!T;
+  $('bar').style.width=(all?c/all*100:0)+'%';$('count').textContent=all?(c===all?'Everything done':c+' of '+all+' done'):!T?'No to-dos':w>=1&&w<=4?'Rest day':'Nothing planned';
   $('setup').hidden=!!cfg.start||!ready.plan;for(const[i,k]of[[0,'w0'],[7,'w1']])$(k).textContent=(i?'Next week, ':'This week, ')+fmt(plus(mon(n),i),{day:'numeric',month:'short'});
   put($('plan'),planUI(sel));for(const i of $('plan').querySelectorAll('[data-k]')){const x=b.find(x=>x.id===i.dataset.k);i.checked=x?bDone(x,sel):tk(i.dataset.k,sel);i.indeterminate=false}
   put($('sess'),ses.filter(s=>s.date===sel).map(s=>`<button class="ses" data-s="${esc(s.id)}"><b>${esc(s.type)}</b>\n<span class="mut">${esc(['Additional work',s.min?s.min+' min':''].filter(Boolean).join(' · '))}</span>${s.ex?.length?'\n'+esc(s.ex.map(exT).join('\n')):''}${s.note?'\n'+esc(s.note):''}</button>`).join(''));
@@ -292,6 +300,8 @@ function draw(){const f=document.activeElement?.id,n=now(),w=week(sel),b=blocks(
   put($('wks'),cfg.start?`<div><span></span>${DN.map(d=>`<span>${d[0]}</span>`).join('')}</div>`+[0,1,2,3].map(i=>`<div><span>Week ${i+1}</span>${DN.map((x,j)=>{const d=plus(cfg.start,i*7+j),p=PLAN[j],k=p.filter(b=>bDone(b,d)).length;return`<button data-d="${d}" aria-pressed="${d===sel}" class="${p.length&&k===p.length?'f':k?'h':''}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}, ${p.length?k+' of '+p.length+' done':'rest'}">${p.length?dt(d).getDate():'–'}</button>`}).join('')}</div>`).join(''):'<p class="mut">Set a start date to see your four weeks.</p>');
   if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
 $('wks').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;draw();scrollTo(0,0)}};
+const go=k=>{if(tab===k)return;tab=k;draw();scrollTo(0,0)};$('tabT').onclick=()=>go('T');$('tabD').onclick=()=>go('D');
+$('tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const k=tab==='T'?'D':'T';go(k);$('tab'+k).focus()}};
 $('prev').onclick=()=>{sel=plus(sel,-1);draw()};$('next').onclick=()=>{sel=plus(sel,1);draw()};$('today').onclick=()=>{sel=now();draw()};
 $('todos').onchange=e=>{const t=tasks.find(t=>t.id===e.target.dataset.t);if(t)tick(t,sel,e.target.checked)};
 $('todos').onclick=e=>{const b=e.target.closest('[data-e]'),t=b&&tasks.find(t=>t.id===b.dataset.e);if(t)openT(t)};
