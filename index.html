@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Training and to-dos</title>
+<meta name="description" content="Daily training plan and to-dos"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#bd3b24"><meta name="apple-mobile-web-app-title" content="Training"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2)}@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2)}@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-condensed-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190f0d);--ink:light-dark(#1f1210,#f7ebe8);--mut:light-dark(#6d5854,#bfa7a2);--line:light-dark(#e6d9d6,#45302c);--soft:light-dark(#f8efed,#291a17);--track:light-dark(#bd3b24,#84291a);--deep:light-dark(#8c2513,#561508);--act:light-dark(#1c3a9e,#a9baff);--onact:light-dark(#fff,#0d1640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:32px}p{margin:0}.mut{color:var(--mut);font-size:15px}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:0 16px;font-weight:600}
+button.go{background:var(--act);color:var(--onact)}
+input,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 12px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.track{background:var(--track);color:#fff;padding-top:20px}
+.track h1{font-size:clamp(46px,11vw,72px)}.track p{font-size:17px}
+.nav button{background:var(--deep);color:#fff;min-width:44px;padding:0 13px}
+.track :focus-visible{outline-color:#fff}
+.lane{position:relative;height:72px;margin-top:18px;border-block:3px solid #fff;overflow:hidden}
+.lane i{position:absolute;inset:0 auto 0 0;background:var(--deep);border-right:3px solid #fff;transition:width .4s}.lane i[style="width:0%"]{border:0}
+.lane div{position:relative;height:100%;display:flex;align-items:center;font:600 24px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.foot{height:14px}
+</style>
+<header class="track"><div class="w">
+  <div class="row sp"><p id="wk">Your training plan</p><div class="row nav"><button id="today" hidden>Back to today</button><button id="prev" aria-label="Previous day">‹</button><button id="next" aria-label="Next day">›</button></div></div>
+  <h1 id="day">Today</h1><p id="date"></p></div>
+  <div class="lane"><i id="bar" style="width:0%"></i><div class="w" id="count"></div></div><div class="foot"></div>
+</header>
+
+<style>
+#msg{background:var(--soft);padding-block:12px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px clamp(28px,5vw,64px);padding-block:30px 40px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+ul{list-style:none;margin:0;padding:0}
+.ck{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.ck label{flex:1;display:flex;gap:14px;align-items:center;padding:10px 0;cursor:pointer;overflow-wrap:anywhere;font-size:17px;line-height:1.3;min-height:48px}
+.ck small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+input[type=checkbox]{appearance:none;flex:none;width:30px;height:30px;min-height:0;padding:0;border:2px solid var(--mut);border-radius:8px;margin:0;cursor:pointer}
+input[type=checkbox]:checked{border-color:var(--act);background:var(--act)}
+input[type=checkbox]:checked::after{content:"";display:block;width:8px;height:15px;margin:2px auto 0;border:solid var(--onact);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.ck :checked+span em{text-decoration:line-through;color:var(--mut)}em{font-style:normal}
+.ed{background:none;color:var(--act);padding:0 8px}
+#add{margin-top:16px;display:grid;gap:10px}#add .row{flex-wrap:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:0 13px;font-weight:500}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.dow button{padding:0}
+.blk{background:var(--soft);border-radius:12px;padding:6px 16px;margin-top:12px}
+.blk>.ck{border:0}.blk>.ck label{font-size:19px;font-weight:600}.blk small{font-weight:400}
+.blk li:last-child{border:0}.blk ul{border-top:1px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--act);font-weight:600}
+summary::after{content:"+";margin-left:auto;font-size:22px}[open]>summary::after{content:"−"}
+.pl h4{margin:10px 0 2px;font-size:16px}.pl p{display:flex;justify-content:space-between;gap:14px;padding:3px 0}.pl p span:last-child{color:var(--mut);text-align:right;flex:none;max-width:50%}.pl{padding-bottom:10px}
+.tgt{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:4px 0}
+.rest{background:var(--soft);border-radius:12px;padding:22px 18px;margin-top:12px}.rest h3{font-size:30px;margin-bottom:6px}
+#setup{background:var(--soft);border-radius:12px;padding:18px;margin-bottom:24px;display:grid;gap:12px}
+.ses{display:block;width:100%;text-align:left;padding:12px 16px;margin-top:10px;font-weight:400;overflow-wrap:anywhere;white-space:pre-line}
+.ses b{font-weight:600;font-size:18px}
+#newS{margin-top:14px;width:100%}
+.all{border-top:1px solid var(--line);padding-block:12px 80px}
+.wks{display:grid;gap:8px;margin-top:8px}.wks>div{display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr));gap:4px;align-items:center;font-size:14px}
+.wks span{text-align:center}.wks span:first-child{text-align:left}.wks button{padding:0;font-weight:500}.wks .f{background:var(--track);color:#fff}.wks .h{background:light-dark(#f0b9ad,#5d3027)}.wks [aria-pressed=true]{outline:3px solid var(--act);outline-offset:-3px}
+</style>
+<div id="warn" hidden><div class="w row sp"><span id="warnT"></span><button id="warnB">Try again</button></div></div>
+<p id="msg" role="status"><span class="w" style="display:block">Loading your saved days…</span></p>
+<main class="w two">
+  <section><div id="setup" hidden><h2>When does week 1 start?</h2><p>The plan runs for four weeks from a Monday.</p><div class="row"><button id="w0"></button><button class="go" id="w1"></button></div></div>
+    <h2>Training</h2><div id="plan"></div><div id="sess"></div><button id="newS">Add additional work</button><button id="imp" style="margin-top:8px;width:100%">Import Peloton file</button></section>
+  <section><h2>To-dos</h2><ul id="todos" style="margin-top:6px"></ul><p class="mut" id="noTodo" hidden style="margin-top:12px">No to-dos for this day yet. Set one to repeat if you do it every day.</p>
+    <form id="add"><div class="row"><input id="title" aria-label="New to-do" placeholder="Add a to-do" maxlength="200" autocomplete="off"><button class="go">Add</button></div><div id="rep"></div></form></section>
+</main>
+<section class="w all"><details id="whole"><summary>The four weeks</summary><div class="wks" id="wks"></div><button id="chg" style="margin-top:14px">Change start date</button></details>
+<details><summary>Account and backup</summary><p id="sy" role="status"></p><div class="row" style="margin-top:12px"><button id="bk">Save a backup</button><label class="fb">Restore a backup<input type="file" id="rs" accept=".json,application/json"></label><button id="out">Sign out</button></div><p class="mut" id="rM" role="status" style="margin-top:8px"></p></details></section>
+<style>
+#warn{background:var(--ink);color:var(--bg);padding-block:8px}#warn button{background:none;text-decoration:underline}
+.fb{background:var(--soft);border-radius:8px;min-height:44px;padding:0 16px;display:flex;align-items:center;font-weight:600;cursor:pointer;position:relative}.fb input{position:absolute;inset:0;opacity:0;cursor:pointer}.fb:focus-within{outline:3px solid var(--act)}
+#gate{position:fixed;inset:0;z-index:20;background:var(--track);color:#fff;overflow:auto;padding:max(12vh,24px) 20px 24px}
+#gate>div{max-width:420px;margin:auto}#gate h1{font-size:52px}#gate form{display:grid;gap:14px;margin-top:26px}#gate label{display:grid;gap:5px;font-weight:500}#gate input{background:#fff;color:#1f1210;border-color:#fff}#gate button{background:#1f1210;color:#fff;min-height:50px}#gM{margin-top:18px;background:var(--deep);border-radius:8px;padding:12px 14px}
+</style>
+<div id="gate" hidden><div><h1>Training and <span style="white-space:nowrap">to-dos</span></h1><p id="gM" role="alert" hidden></p><form id="gF"><label>Email<input id="gE" type="email" autocomplete="username" required></label><label>Password<input id="gP" type="password" autocomplete="current-password" required></label><button id="gB">Sign in</button></form></div></div>
+
+<style>
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);padding:20px;overflow-y:auto}
+dialog::backdrop{background:#1f1210a8}
+dialog form{display:grid;gap:16px}dialog label{display:grid;gap:5px;font-weight:500}input[type=date]{appearance:none}
+#toast{position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:12px;align-items:center;min-height:52px;z-index:9}
+#toast button{background:none;color:inherit;text-decoration:underline}
+</style>
+<dialog id="dT"><form id="fT"><h2>Edit to-do</h2><label>To-do<input id="tT" maxlength="200" required></label><div id="repT"></div>
+  <div class="row sp"><button type="button" id="delT">Delete</button><span class="row"><button type="button" data-x>Cancel</button><button class="go">Save</button></span></div></form></dialog>
+<dialog id="dS"><form id="fS"><h2 id="hS">Additional work</h2>
+  <div><div class="chips" id="types"></div><input id="sType" aria-label="What you did" placeholder="Class or activity" maxlength="80" style="margin-top:8px"></div>
+  <label>Minutes<input id="sMin" inputmode="numeric" maxlength="4"></label><label>Note<input id="sNote" maxlength="1000"></label>
+  <div class="row sp"><button type="button" id="delS">Delete</button><span class="row"><button type="button" data-x>Cancel</button><button class="go">Save</button></span></div></form></dialog>
+<dialog id="dG"><form id="fG"><h2 id="hG">Target</h2><label>What to run<input id="gT" maxlength="200"></label><div class="row sp"><button type="button" data-x>Cancel</button><button class="go">Save</button></div></form></dialog>
+<dialog id="dP"><form id="fP"><h2>Start date</h2><label>Week 1 begins in the week of<input type="date" id="pD" required></label><p class="mut">Changing this moves the week numbers. What you checked off stays on its date.</p><div class="row sp"><button type="button" data-x>Cancel</button><button class="go">Save</button></div></form></dialog>
+<style>
+select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+#iF{padding:9px;height:auto}#iF::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:6px;background:var(--act);color:var(--onact);padding:8px 14px;margin-right:12px}
+#iL>div{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}#iL select{margin-top:8px}
+</style>
+<dialog id="dI"><form id="fI"><h2>Import Peloton file</h2>
+  <div id="iA"><p>On Peloton’s website, open your profile, then Workouts, and tap Download Workouts. Then choose that file here. You can upload your full history each week: anything already imported is skipped.</p></div>
+  <input type="file" id="iF" accept=".csv,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel" aria-label="Peloton CSV file">
+  <p id="iM" role="status" hidden></p><div id="iL"></div>
+  <div class="row" style="justify-content:flex-end"><button type="button" data-x>Cancel</button><button class="go" id="iG" hidden>Import</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script>
+<script>
+{
+// km: default distance for weeks 1 to 4.
+// The plan. pel: recorded in Peloton. list: exercises ticked off here. info: exercises shown for reference. target: set per week.
+const ACC=[['Lateral band walks','2×10 steps/direction'],['Half-kneeling hip flexor lifts','2×8/side'],['Bent-knee calf raise','2×15'],['Single-leg glute bridge','2×8/side'],['Dead bugs','2×8/side']];
+const WARM=[['Brisk walk','60 sec'],['Leg swings','10 each direction'],['Reverse lunge to knee drive','6/side'],['Calf raises','15'],['Lateral lunges','5/side'],['Easy jog','60 sec']];
+const PLAN=[
+ [{id:'mon.day1',name:'Day 1: Full Body Fundamental Strength',sub:'30 min',pel:'Peloton Strength+',info:[
+   ['Warm-up, 1 round',[['World’s Greatest Stretch','1 min/side'],['Adductor Rock Back + T-Spine Rotation','45 sec/side'],['Glute Bridge','30 sec']]],
+   ['Block 1, 3 rounds',[['Kettlebell Deadlift','40 sec'],['Renegade Row','40 sec'],['Dumbbell Front Squat','40 sec']]],
+   ['Block 2, 3 rounds',[['Lateral Lunge','25 sec/side'],['Windmill','25 sec/side']]],
+   ['Block 3, 2 rounds',[['Forearm Plank','50 sec'],['Prone Shoulder Rotation','50 sec'],['Modified Forearm Side Plank','25 sec/side']]],
+   ['Block 4',[['Overhead Reverse Lunge','']]]]},
+  {id:'mon.acc',name:'Accessory work',list:ACC},{id:'mon.run',name:'Easy run',sub:'20–30 min',pel:'Peloton'}],
+ [],
+ [{id:'wed.warm',name:'Warm-up',list:WARM},{id:'wed.run',name:'Norwegian intervals',sub:'Follow the class',pel:'Peloton class'}],
+ [{id:'thu.day3',name:'Day 3: Mobility',sub:'15 min',pel:'Peloton Strength+',info:[['',[['Inchworm Quad Rocker','1:30'],['Couch Stretch','1:30/side'],['Low Dragon Stretch','1:30/side'],['Adductor Rock Back + T-Spine Rotation','1 min/side'],['Thread the Needle','1 min/side'],['Puppy Pose','2 min'],['Child’s Pose','1:30']]]]},
+  {id:'thu.mob',name:'Mobility drills',list:[['90/90 hip switches','2×10/side'],['Active hip flexor lifts','2×10/side'],['Ankle dorsiflexion rocks','2×10/side'],['Deep squat hold with support','2×45 sec'],['Hamstring dynamic sweeps','2×8/side'],['Controlled leg swings','2×12/direction']]}],
+ [{id:'fri.day5',name:'Day 5: Full Body Balance + Core Unilateral Strength',sub:'30 min',pel:'Peloton Strength+',info:[
+   ['Warm-up',[['Runner’s Lunge','1 min'],['Reverse Lunge to Knee Drive','45 sec/side'],['Standing Good Morning','30 sec/side']]],
+   ['Block 1, 3 rounds',[['Dumbbell Kickstand Romanian Deadlift','30 sec/side'],['Bird Dog Row','30 sec/side'],['Dumbbell Offset Step Up','30 sec/side']]],
+   ['Block 2, 2 rounds',[['Dumbbell Glute Bridge','40 sec'],['Plank Walk','40 sec']]],
+   ['Block 3, 3 rounds',[['½ Kneeling Pallof Press','25 sec/side'],['Deadbug Plate Hold','50 sec'],['Dumbbell Overhead March','50 sec']]]]},
+  {id:'fri.acc',name:'Accessory work',list:ACC}],
+ [{id:'sat.warm',name:'Warm-up',list:WARM},{id:'sat.run',name:'Endurance run',pel:'Peloton',target:'Distance',km:[5,5.5,6,6.5]}],
+ []];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const dow=s=>(dt(s).getDay()+6)%7,mon=s=>plus(s,-dow(s)),now=()=>iso(new Date()),fmt=(s,o)=>dt(s).toLocaleDateString('en-GB',o);
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],TYPES=['Strength class','Mobility class','Core class','Run'];
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null};
+let sel=now(),seen=sel,tasks=[],ses=[],months={},cfg={},cfgSeen=false,L=null,db=null,ready={};
+const ov=new Map(),chain={},openD=new Set();
+let rep={k:'once',days:[]},repT=rep,editT=null,editS=null,editG=null,open=null;
+
+// saving
+let tt;function toast(m,undo){const t=$('toast'),b=t.lastElementChild;(document.querySelector('dialog[open]')||document.body).append(t);t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:4500)}
+const ok=()=>{if(L&&ready.tasks&&ready.training&&ready.days&&ready.plan)return true;toast('Not connected yet, so this can’t be saved. Try again in a moment.');return false};
+function write(path,fn){const p=(chain[path]||Promise.resolve()).then(()=>fn(db.doc(L+path)));chain[path]=p.catch(()=>{});
+  return p.then(()=>true,e=>{toast(e?.code==='quota_exceeded'?'Storage is full, so that was not saved.':'That was not saved. Check your connection and try again.');return false})}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const strip=({id,...o})=>o;
+
+// ticks: one document a month, {d:{date:{id:true}}}
+const tk=(id,d)=>{const k=d+'|'+id;return ov.has(k)?ov.get(k):!!months[d.slice(0,7)]?.d?.[d]?.[id]};
+async function setTk(ids,d,v){if(!ok())return draw();
+  const m=d.slice(0,7);ids.forEach(i=>ov.set(d+'|'+i,v));draw();
+  const res=await write('days/'+m,async r=>{const b={d:{[d]:Object.fromEntries(ids.map(i=>[i,v]))}};if(months[m])await r.update(b);else{await r.set(b);months[m]??=b}});
+  ids.forEach(i=>{const k=d+'|'+i;if(ov.get(k)===v)ov.delete(k)});draw();return res}
+
+// plan
+const week=d=>cfg.start?Math.floor(Math.round((dt(mon(d))-dt(cfg.start))/864e5)/7)+1:null;
+const blocks=d=>{const w=week(d);return w===null||(w>=1&&w<=4)?PLAN[dow(d)]:[]};
+const ids=b=>b.list?b.list.map((_,i)=>b.id+'.'+i):[b.id];
+const bDone=(b,d)=>ids(b).every(i=>tk(i,d));
+const tgt=(b,w)=>cfg.targets?.['w'+(w||1)]?.[b.id]||(b.km?b.km[(w||1)-1]+' km':'');
+const box=(id,on,name,sub,cls)=>`<div class="ck"><label><input type="checkbox" id="k-${id}" data-k="${id}"${on?' checked':''}><span><em>${esc(name)}</em>${sub?`<small>${esc(sub)}</small>`:''}</span></label></div>`;
+function planUI(d){const w=week(d),b=blocks(d);
+  if(w!==null&&w<1)return`<div class="rest"><h3>Not started yet</h3><p>Week 1 begins on ${fmt(cfg.start,{weekday:'long',day:'numeric',month:'long'})}.</p></div>`;
+  if(w>4)return`<div class="rest"><h3>Four weeks done</h3><p style="margin-bottom:12px">To run the plan again, pick a new start date.</p><button class="go" data-p>Pick a start date</button></div>`;
+  if(!b.length)return`<div class="rest"><h3>Rest day</h3><p>Nothing to train. ${esc(DN[(dow(d)+1)%7])}: ${PLAN[(dow(d)+1)%7].map(x=>esc(x.name)).join(', ')}.</p></div>`;
+  return b.map(x=>{const n=x.list&&ids(x).filter(i=>tk(i,d)).length,t=x.target&&tgt(x,w);
+    return`<div class="blk">${box(x.id,bDone(x,d),x.name,x.list?n+' of '+x.list.length+' exercises':[x.sub,x.pel].filter(Boolean).join(' · '))}`+
+    (x.list?'<ul>'+x.list.map(([a,r],i)=>`<li>${box(x.id+'.'+i,tk(x.id+'.'+i,d),a,r)}</li>`).join('')+'</ul>':'')+
+    (x.target?`<div class="tgt"><span>${t?esc(t):`<span class="mut">No ${x.target.toLowerCase()} set for ${w?'week '+w:'week 1'}</span>`}</span><button class="ed" data-g="${x.id}">${t?'Edit':'Set'}</button></div>`:'')+
+    (x.info?`<details data-d="${x.id}"${openD.has(x.id)?' open':''}><summary>Exercises</summary><div class="pl">${x.info.map(([h,l])=>(h?`<h4>${esc(h)}</h4>`:'')+l.map(([a,r])=>`<p><span>${esc(a)}</span><span>${esc(r)}</span></p>`).join('')).join('')}</div></details>`:'')+'</div>'}).join('')}
+$('plan').addEventListener('toggle',e=>{const i=e.target.dataset?.d;if(i)e.target.open?openD.add(i):openD.delete(i)},true);
+$('plan').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const b=blocks(sel).find(b=>b.id===k);setTk(b?ids(b):[k],sel,e.target.checked)};
+$('plan').onclick=e=>{const g=e.target.closest('[data-g]');if(g)openG(g.dataset.g);if(e.target.closest('[data-p]'))openP()};
+const saveCfg=o=>{const had=cfgSeen;cfgSeen=true;return write('settings/plan',r=>had?r.update(o):r.set(o))};
+function openG(id){const b=PLAN.flat().find(b=>b.id===id),w=week(sel)||1;editG={id,w};$('hG').textContent=b.name+', week '+w;$('gT').placeholder=b.target==='Distance'?'For example 8 km easy':'Repeats, length and recovery';$('gT').value=tgt(b,w);show('G')}
+$('fG').onsubmit=e=>{e.preventDefault();if(!ok())return;const {id,w}=editG;saveCfg({targets:{['w'+w]:{[id]:$('gT').value.trim()}}});close()};
+const setStart=d=>{if(ok())saveCfg({start:mon(d)})};
+function openP(){$('pD').value=cfg.start||mon(now());show('P')}
+$('fP').onsubmit=e=>{e.preventDefault();if($('pD').value&&ok()){setStart($('pD').value);close()}};
+$('w0').onclick=()=>setStart(now());$('w1').onclick=()=>setStart(plus(now(),7));$('chg').onclick=openP;
+
+// to-dos
+const ticked=(t,d)=>tk(t.id,d);
+const on=(t,d)=>t.days?t.days.includes(dow(d))&&d>=t.from&&(!t.end||d<t.end):t.done?t.done===d:t.date===d?!(d<now()):d===now()&&t.date<d;
+const isDone=(t,d)=>t.days?ticked(t,d):t.done===d;
+const list=d=>tasks.filter(t=>on(t,d));
+function streak(t,d){let n=0;if(!ticked(t,d))d=plus(d,-1);for(;d>=t.from;d=plus(d,-1)){if(!t.days.includes(dow(d)))continue;if(!ticked(t,d))break;n++}return n}
+const daysText=a=>a.length===7?'Every day':a.join()==='0,1,2,3,4'?'Weekdays':a.map(i=>DN[i]).join(', ');
+async function tick(t,d,v){if(!ok())return draw();
+  if(!t.days)return write('tasks/'+t.id,r=>r.update({done:v?d:null}));
+  return setTk([t.id],d,v)}
+function repUI(box,get,set){const r=get(),o=[['once','Just once'],['all','Every day'],['wk','Weekdays'],['pick','Pick days']];
+  box.innerHTML='<div class="chips">'+o.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${r.k===k}">${n}</button>`).join('')+'</div>'+(r.k==='pick'?'<div class="chips dow" style="margin-top:8px">'+DN.map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${r.days.includes(i)}">${n}</button>`).join('')+'</div>':'');
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=get();if(b.dataset.k)set({k:b.dataset.k,days:b.dataset.k==='pick'&&!r.days.length?[dow(sel)]:r.days});else{const i=+b.dataset.i;set({k:'pick',days:r.days.includes(i)?r.days.filter(x=>x!==i):[...r.days,i].sort()})}repUI(box,get,set)}}
+const repDays=r=>r.k==='all'?[0,1,2,3,4,5,6]:r.k==='wk'?[0,1,2,3,4]:r.k==='pick'&&r.days.length?r.days:null;
+const drawRep=()=>{repUI($('rep'),()=>rep,v=>rep=v);repUI($('repT'),()=>repT,v=>repT=v)};
+$('add').onsubmit=e=>{e.preventDefault();const title=$('title').value.trim();if(!title)return $('title').focus();if(!ok())return;
+  if(rep.k==='pick'&&!rep.days.length)return toast('Pick at least one day.');
+  const days=repDays(rep);write('tasks/'+uid(),r=>r.set(days?{title,days,from:sel,at:Date.now()}:{title,date:sel,at:Date.now()})).then(k=>{if(!k&&!$('title').value)$('title').value=title});$('title').value='';if(days&&!days.includes(dow(sel)))toast('Added. It starts on its next day.');if(!days&&sel<now())toast('That day has passed, so it was added to today.')};
+function openT(t){editT=t;const a=t.days;repT=(!a?{k:'once',days:[]}:a.length===7?{k:'all',days:[]}:daysText(a)==='Weekdays'?{k:'wk',days:[]}:{k:'pick',days:[...a]});$('tT').value=t.title;drawRep();show('T')}
+$('fT').onsubmit=e=>{e.preventDefault();const title=$('tT').value.trim();if(!title||!ok())return;if(repT.k==='pick'&&!repT.days.length)return toast('Pick at least one day.');
+  const t=editT,days=repDays(repT),o=strip(t);o.title=title;
+  if(days){o.days=days;o.from=t.days?t.from:sel;delete o.date;delete o.done}else if(t.days){delete o.days;delete o.from;delete o.end;o.date=sel;if(ticked(t,sel))o.done=sel}
+  write('tasks/'+t.id,r=>r.set(o));close()};
+$('delT').onclick=()=>{if(!ok())return;const t=editT,o=strip(t),n=now();close();
+  if(t.days&&t.from<n)write('tasks/'+t.id,r=>r.set({...o,end:n}));else write('tasks/'+t.id,r=>r.delete());
+  toast(t.days?'Deleted from today on. Past days are kept.':'To-do deleted.',()=>write('tasks/'+t.id,r=>r.set(o)))};
+
+
+// additional work
+function typeUI(){const v=$('sType').value.trim();$('types').innerHTML=[...new Set([...TYPES,...ses.map(s=>s.type)])].slice(0,7).map(t=>`<button type="button" aria-pressed="${t===v}">${esc(t)}</button>`).join('')}
+function openS(s){editS=s;$('delS').hidden=!s;$('sType').value=s?.type||'';$('sMin').value=s?.min||'';$('sNote').value=s?.note||'';typeUI();show('S')}
+$('types').onclick=e=>{const b=e.target.closest('button');if(b){$('sType').value=b.textContent;typeUI()}};$('sType').oninput=typeUI;
+$('fS').onsubmit=e=>{e.preventDefault();const type=$('sType').value.trim();if(!type){toast('Choose or type what you did.');return $('sType').focus()}if(!ok())return;
+  const s=editS,id=s?.id||uid(),o={...(s?strip(s):{date:sel,at:Date.now()}),type,min:Math.round(num($('sMin').value)||0),note:$('sNote').value.trim()};write('training/'+id,r=>r.set(o));close()};
+$('delS').onclick=()=>{if(!ok())return;const s=editS;close();write('training/'+s.id,r=>r.delete());toast('Deleted.',()=>write('training/'+s.id,r=>r.set(strip(s))))};
+$('newS').onclick=()=>openS(null);$('sess').onclick=e=>{const b=e.target.closest('[data-s]'),s=b&&ses.find(s=>s.id===b.dataset.s);if(s)openS(s)};
+const exT=x=>x.name+(x.sets||x.reps?' '+[x.sets,x.reps].filter(Boolean).join('×'):'')+(x.kg!=null?' '+x.kg+' kg':'');
+function show(k){open=k;$('d'+k).showModal()}
+function close(){for(const k of 'TSGPI')$('d'+k).close()}
+for(const k of 'TSGPI'){$('d'+k).onclose=()=>open=null;$('d'+k).querySelector('[data-x]').onclick=close}
+
+// Peloton import: rows become a plan check-off, additional work or nothing. cfg.imp remembers each row by id.
+let imp=[];
+function csv(t){t=t.replace(/^\uFEFF/,'');const h=t.split(/\r?\n/,1)[0],sep=[',',';','\t'].sort((a,b)=>h.split(b).length-h.split(a).length)[0];const out=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===sep){row.push(c);c=''}else if(x==='\n'){row.push(c.replace(/\r$/,''));out.push(row);row=[];c=''}else c+=x}
+  if(c||row.length){row.push(c);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
+function when(v){const m=v.match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::\d\d)?\s*\(?\s*([^)]*)/);if(!m)return null;const z=m[6].trim(),o=z.match(/^(?:UTC|GMT)?([+-])(\d\d?):?(\d\d)?$/i);
+  if(/^(UTC|GMT|Z)$/i.test(z)||o){const off=o?(o[1]==='-'?-1:1)*(+o[2]*60+ +(o[3]||0)):0,d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-off*6e4);return{date:iso(d),at:d.getTime()}}
+  return{date:m[1]+'-'+m[2]+'-'+m[3],at:new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime()}}
+const hash=t=>{let h=5381,g=52711;for(const c of t){h=(h*33^c.charCodeAt(0))>>>0;g=(g*31^c.charCodeAt(0))>>>0}return'p'+h.toString(36)+g.toString(36)};
+function rowsOf(t){const a=csv(t),H=(a.shift()||[]).map(x=>x.trim()),col=re=>H.findIndex(h=>re.test(h)),C={t:col(/^workout timestamp/i),l:col(/^length/i),d:col(/discipline/i),n:col(/^title$/i),i:col(/^instructor/i),k:col(/^distance/i)};
+  if(C.t<0||C.d<0)return null;const g=(r,i)=>i<0?'':(r[i]||'').trim(),u=(H[C.k]?.match(/\((\w+)\)/)||[])[1]||'';
+  return a.map(r=>{const w=when(g(r,C.t));if(!w)return null;const km=num(g(r,C.k)),disc=g(r,C.d);return{...w,id:hash(g(r,C.t)+'|'+g(r,C.n)+'|'+disc),disc,title:g(r,C.n)||disc||'Workout',min:Math.round(num(g(r,C.l))||0),who:g(r,C.i),dist:km?km+' '+u:''}}).filter(Boolean)}
+const WANT={'mon.day1':/day\s*1\b|fundamental strength/i,'thu.day3':/day\s*3\b/i,'fri.day5':/day\s*5\b|unilateral strength/i,'wed.run':/norwegian/i};
+const slots=d=>{const w=week(d);return w>=1&&w<=4?PLAN.flatMap((p,i)=>p.filter(b=>b.pel).map(b=>({b,d:plus(mon(d),i)}))):[]};
+function guess(rows){const taken=new Set(Object.values(cfg.imp||{}));const give=(r,s)=>{r.to=s.b.id+'|'+s.d;taken.add(r.to)},free=s=>!taken.has(s.b.id+'|'+s.d);
+  for(const r of rows){const s=slots(r.date).find(s=>WANT[s.b.id]?.test(r.title)&&free(s));r.to='add';if(s)give(r,s)}
+  const fit=(r,b)=>{if(/run/.test(b.id))return/^(outdoor |tread )?run/i.test(r.disc)?r.min+1:0;const p=parseInt(b.sub),mob=b.id==='thu.day3',ok=(mob?/stretch|yoga|mobil/i.test(r.disc)||/mobil/i.test(r.title):/strength/i.test(r.disc))&&r.min>=p/2&&r.min<=p*2;return ok?100-Math.abs(r.min-p):0};
+  for(const d of new Set(rows.map(r=>r.date)))for(const s of slots(d).filter(s=>s.d===d&&free(s))){const best=rows.filter(r=>r.date===d&&r.to==='add'&&fit(r,s.b)).sort((a,b)=>fit(b,s.b)-fit(a,s.b))[0];if(best)give(best,s)}
+  return rows}
+const impMsg=t=>{$('iM').hidden=!t;$('iM').textContent=t};
+function impUI(){$('iA').hidden=!!imp.length;$('iG').hidden=!imp.length;
+  $('iL').innerHTML=imp.map((r,i)=>`<div><b>${esc(r.title)}</b><p class="mut">${esc([fmt(r.date,{weekday:'short',day:'numeric',month:'short'}),r.disc,r.min?r.min+' min':'',r.dist].filter(Boolean).join(' · '))}</p><select data-i="${i}" aria-label="What to do with ${esc(r.title)}">${slots(r.date).map(s=>{const v=s.b.id+'|'+s.d;return`<option value="${v}"${r.to===v?' selected':''}>Check off ${DN[dow(s.d)]}: ${esc(s.b.name)}</option>`}).join('')}<option value="add"${r.to==='add'?' selected':''}>Additional work</option><option value="skip"${r.to==='skip'?' selected':''}>Don’t import</option></select></div>`).join('')}
+function openI(){imp=[];$('iF').value='';impMsg('');impUI();show('I')}
+$('imp').onclick=()=>{if(ok())openI()};
+$('iL').onchange=e=>{const i=e.target.dataset.i;if(i)imp[i].to=e.target.value};
+$('iF').onchange=async e=>{const f=e.target.files[0];if(!f)return;imp=[];let a=null;try{a=rowsOf(await f.text())}catch{}
+  if(!a)impMsg('This doesn’t look like Peloton’s workout file. Choose the CSV from Download Workouts.');
+  else{const from=cfg.start&&cfg.start<=now()?cfg.start:plus(now(),-14),seenR=new Set(),n=a.filter(r=>r.date>=from&&!cfg.imp?.[r.id]&&!seenR.has(r.id)&&seenR.add(r.id));imp=guess(n.sort((x,y)=>x.at-y.at));
+    impMsg(imp.length?imp.length+(imp.length===1?' new workout':' new workouts')+' since '+fmt(from,{day:'numeric',month:'long'})+'. Check each match, then import.':a.length?'Nothing new since '+fmt(from,{day:'numeric',month:'long'})+'.':'That file has no workouts in it.')}
+  impUI()};
+$('fI').onsubmit=async e=>{e.preventDefault();if(!imp.length||!ok())return;const rows=imp,ticks={},adds=[];
+  for(const r of rows){const[id,d]=r.to.split('|');if(d){if(!tk(id,d))(ticks[d]??=new Set()).add(id)}else if(id==='add')adds.push(r)}
+  $('iG').disabled=true;const res=await Promise.all([...Object.entries(ticks).map(([d,s])=>setTk([...s],d,true)),...adds.map(r=>write('training/'+r.id,x=>x.set({type:r.title,date:r.date,min:r.min,note:[r.dist,r.who].filter(Boolean).join(', '),at:r.at,src:'peloton'})))]);
+  const good=res.every(x=>x!==false)&&await saveCfg({imp:Object.fromEntries(rows.map(r=>[r.id,r.to]))});$('iG').disabled=false;if(!good)return;
+  close();imp=[];const c=rows.filter(r=>r.to.includes('|')).length;
+  toast([c?c+' checked off':'',adds.length?adds.length+' added as additional work':''].filter(Boolean).join(', ')||'Done. Nothing was added.',()=>{Object.entries(ticks).forEach(([d,s])=>setTk([...s],d,false));adds.forEach(r=>write('training/'+r.id,x=>x.delete()));saveCfg({imp:Object.fromEntries(rows.map(r=>[r.id,'']))})})};
+
+// drawing
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+function draw(){const f=document.activeElement?.id,n=now(),w=week(sel),b=blocks(sel),l=list(sel).sort((a,b)=>a.at-b.at);
+  $('wk').textContent=w>=1&&w<=4?`Week ${w} of 4`:'Your training plan';$('day').textContent=fmt(sel,{weekday:'long'});
+  $('date').textContent=(sel===n?'Today, ':'')+fmt(sel,{day:'numeric',month:'long',...(sel.slice(0,4)!==n.slice(0,4)&&{year:'numeric'})});$('today').hidden=sel===n;
+  const all=b.length+l.length,c=b.filter(x=>bDone(x,sel)).length+l.filter(t=>isDone(t,sel)).length;
+  $('bar').style.width=(all?c/all*100:0)+'%';$('count').textContent=all?(c===all?'Everything done':c+' of '+all+' done'):'Nothing planned';
+  $('setup').hidden=!!cfg.start||!ready.plan;for(const[i,k]of[[0,'w0'],[7,'w1']])$(k).textContent=(i?'Next week, ':'This week, ')+fmt(plus(mon(n),i),{day:'numeric',month:'short'});
+  put($('plan'),planUI(sel));for(const i of $('plan').querySelectorAll('[data-k]')){const x=b.find(x=>x.id===i.dataset.k);i.checked=x?bDone(x,sel):tk(i.dataset.k,sel);i.indeterminate=false}
+  put($('sess'),ses.filter(s=>s.date===sel).map(s=>`<button class="ses" data-s="${esc(s.id)}"><b>${esc(s.type)}</b>\n<span class="mut">${esc(['Additional work',s.min?s.min+' min':''].filter(Boolean).join(' · '))}</span>${s.ex?.length?'\n'+esc(s.ex.map(exT).join('\n')):''}${s.note?'\n'+esc(s.note):''}</button>`).join(''));
+  $('noTodo').hidden=!!l.length||!ready.tasks;
+  put($('todos'),l.map(t=>{const k=t.days?streak(t,sel):0,sub=t.days?daysText(t.days)+(k>1?' · '+k+' in a row':''):t.date<sel?'From '+fmt(t.date,{weekday:'short',day:'numeric',month:'short'}):'';
+    return`<li class="ck"><label><input type="checkbox" id="c-${esc(t.id)}" data-t="${esc(t.id)}"${isDone(t,sel)?' checked':''}><span><em>${esc(t.title)}</em>${sub?`<small>${sub}</small>`:''}</span></label><button class="ed" data-e="${esc(t.id)}" aria-label="Edit ${esc(t.title)}">Edit</button></li>`}).join(''));
+  for(const i of $('todos').querySelectorAll('[data-t]')){const t=l.find(t=>t.id===i.dataset.t);if(t)i.checked=isDone(t,sel)}
+  put($('wks'),cfg.start?`<div><span></span>${DN.map(d=>`<span>${d[0]}</span>`).join('')}</div>`+[0,1,2,3].map(i=>`<div><span>Week ${i+1}</span>${DN.map((x,j)=>{const d=plus(cfg.start,i*7+j),p=PLAN[j],k=p.filter(b=>bDone(b,d)).length;return`<button data-d="${d}" aria-pressed="${d===sel}" class="${p.length&&k===p.length?'f':k?'h':''}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}, ${p.length?k+' of '+p.length+' done':'rest'}">${p.length?dt(d).getDate():'–'}</button>`}).join('')}</div>`).join(''):'<p class="mut">Set a start date to see your four weeks.</p>');
+  if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
+$('wks').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;draw();scrollTo(0,0)}};
+$('prev').onclick=()=>{sel=plus(sel,-1);draw()};$('next').onclick=()=>{sel=plus(sel,1);draw()};$('today').onclick=()=>{sel=now();draw()};
+$('todos').onchange=e=>{const t=tasks.find(t=>t.id===e.target.dataset.t);if(t)tick(t,sel,e.target.checked)};
+$('todos').onclick=e=>{const b=e.target.closest('[data-e]'),t=b&&tasks.find(t=>t.id===b.dataset.e);if(t)openT(t)};
+const roll=()=>{const n=now();if(n!==seen){if(sel===seen)sel=n;seen=n;draw()}};setInterval(roll,30000);document.addEventListener('visibilitychange',roll);
+
+// loading
+const say=t=>{$('msg').hidden=!t;$('msg').firstElementChild.textContent=t};
+async function load(){await window.cloudReady;const c=self.claude;if(!c?.use)return say('The app could not start. Reload the page.');
+  const slow=setTimeout(()=>say('Still trying to reach your saved days. What you see may be out of date.'),10000);
+  const [d,u]=await Promise.all([c.use('db'),c.use('user')]),id=d&&u?await u.id():null;
+  if(!id){clearTimeout(slow);return say('Please sign in to load your days.')}
+  db=d;L='data/users/'+id+'/lists/';
+  const fail=()=>{clearTimeout(slow);L=null;say('The connection to your saved days was lost. Reopen the page to carry on.')};
+  const sub=(n,fn)=>db.collection(L+n).onSnapshot(s=>{fn(s.docs.map(x=>({...x.data(),id:x.id})));if(!s.metadata.fromCache){ready[n]=1;if(ready.tasks&&ready.training&&ready.days&&ready.plan){clearTimeout(slow);say('')}}draw()},fail);
+  sub('tasks',a=>tasks=a.filter(t=>t.title));sub('training',a=>ses=a.filter(s=>s.date&&s.type).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:y.at-x.at));
+  sub('days',a=>months=Object.fromEntries(a.map(m=>[m.id,m])));
+  db.doc(L+'settings/plan').onSnapshot(s=>{if(s.exists){cfg=s.data();cfgSeen=true}if(!s.metadata.fromCache){ready.plan=1;if(ready.tasks&&ready.training&&ready.days){clearTimeout(slow);say('')}}draw()},fail)}
+
+const h=self.claude?.hot,F=['title','tT','sType','sMin','sNote','gT','pD'];
+h?.snapshot?.(()=>({sel,rep,repT,open,editT,editS,editG,imp,openD:[...openD],v:F.map(i=>$(i).value)}));
+function start(d){if(d?.v){sel=d.sel;rep=d.rep;d.openD.forEach(i=>openD.add(i))}drawRep();draw();
+  if(d?.v){if(d.open==='T'){openT(d.editT);repT=d.repT;drawRep()}if(d.open==='S')openS(d.editS);if(d.open==='G')openG(d.editG.id);if(d.open==='P')openP();if(d.open==='I'){openI();imp=d.imp||[];impUI()}F.forEach((i,n)=>$(i).value=d.v[n]);typeUI()}
+  load().catch(()=>say('Your saved days could not be loaded. Reopen the page to try again.'))}
+h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
