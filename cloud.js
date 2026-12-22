@@ -66,7 +66,7 @@ $('bk').onclick=async()=>{const name='forge-backup-'+new Date().toLocaleDateStri
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
 $('rs').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text()).docs}catch{}
-  const ok=isObj(d)?Object.entries(d).filter(([p,v])=>/^(tasks|training|days|settings)\/[\w.-]{1,150}$/.test(p)&&isObj(v)):[];
+  const ok=isObj(d)?Object.entries(d).filter(([p,v])=>/^(tasks|training|days|settings|programs)\/[\w.-]{1,150}$/.test(p)&&isObj(v)):[];
   if(!ok.length)return $('rM').textContent='That isn’t a backup from this app.';
   ok.forEach(([p,v])=>push(mergeOnly(p)?'merge':'set',p,v));$('rM').textContent='Added '+ok.length+(ok.length===1?' saved item.':' saved items.')};
 

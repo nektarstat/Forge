@@ -88,9 +88,11 @@ summary::after{content:"+";margin-left:auto;font-size:22px}[open]>summary::after
 <section id="paneC" hidden><div class="row sp"><h2 id="cM"></h2><div class="row"><button id="cP" aria-label="Previous month">‹</button><button id="cN" aria-label="Next month">›</button></div></div>
     <div id="cG"></div><p id="cS" class="mut" role="status"></p>
     <ul id="cL"><li><i class="g">✓</i>All training and to-dos done</li><li><i class="y">~</i>Partly done, or 30 minutes of activity or more</li><li><i class="r">✕</i>Nothing done</li><li><i class="n">–</i>Rest day with no to-dos</li></ul></section>
+  <section id="paneP" hidden><div id="pgL"></div><button class="go" id="up" style="width:100%;margin-top:18px">Upload a program</button>
+    <p class="mut" style="margin-top:14px">Fill in the template in Excel or Google Sheets, then upload it as an .xlsx or .csv file. <a id="tpl" href="forge-program-template.xlsx" download>Download the template</a></p></section>
   <section id="paneA" hidden><h2>Sync</h2><p id="sy" role="status"></p><div class="row" style="margin-top:12px"><button id="bk">Save a backup</button><label class="fb">Restore a backup<input type="file" id="rs" accept=".json,application/json"></label><button id="out">Sign out</button></div><p class="mut" id="rM" role="status" style="margin-top:8px"></p></section>
 </main>
-<section class="w all" id="allT"><details id="whole"><summary>The four weeks</summary><div class="wks" id="wks"></div><button id="chg" style="margin-top:14px">Change start date</button></details>
+<section class="w all" id="allT"><details id="whole"><summary id="wT">The whole program</summary><div class="wks" id="wks"></div><button id="chg" style="margin-top:14px">Change start date</button></details>
 </section>
 <style>
 #warn{background:var(--ink);color:var(--bg);padding-block:8px}#warn button{background:none;text-decoration:underline}
@@ -114,12 +116,24 @@ dialog form{display:grid;gap:16px}dialog label{display:grid;gap:5px;font-weight:
   <label>Minutes<input id="sMin" inputmode="numeric" maxlength="4"></label><label>Note<input id="sNote" maxlength="1000"></label>
   <div class="row sp"><button type="button" id="delS">Delete</button><span class="row"><button type="button" data-x>Cancel</button><button class="go">Save</button></span></div></form></dialog>
 <dialog id="dG"><form id="fG"><h2 id="hG">Target</h2><label>What to run<input id="gT" maxlength="200"></label><div class="row sp"><button type="button" data-x>Cancel</button><button class="go">Save</button></div></form></dialog>
-<dialog id="dP"><form id="fP"><h2>Start date</h2><label>Week 1 begins in the week of<input type="date" id="pD" required></label><p class="mut">Changing this moves the week numbers. What you checked off stays on its date.</p><div class="row sp"><button type="button" data-x>Cancel</button><button class="go">Save</button></div></form></dialog>
+<dialog id="dP"><form id="fP"><h2>Start date</h2><label><span id="pN">Program</span><input type="date" id="pD" required></label><p class="mut">Weeks run Monday to Sunday, so week 1 is the week this date falls in. What you checked off stays on its date.</p><div class="row sp"><button type="button" data-x>Cancel</button><button class="go">Save</button></div></form></dialog>
 <style>
 select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
 #iF{padding:9px;height:auto}#iF::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:6px;background:var(--act);color:var(--onact);padding:8px 14px;margin-right:12px}
 #iL>div{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}#iL select{margin-top:8px}.chk{margin-top:4px;font-size:15px;font-weight:600;color:light-dark(#8c2513,#ffb3a3)}
 </style>
+<style>
+a{color:var(--act)}.pg{background:var(--soft);border-radius:12px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}.pg h3{font-size:26px}.pg .row{margin-top:12px}.pg button{background:var(--bg)}.pg i{font-style:normal;font-weight:600;color:light-dark(var(--track),#ff9c87)}
+#uV h3{font-size:22px;margin:18px 0 8px}.ub{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.ub .row{flex-wrap:nowrap}.ub p{white-space:pre-line;font-size:15px;overflow-wrap:anywhere}#uE{margin:0;padding:12px 14px 12px 30px;background:var(--soft);border-radius:8px;list-style:disc}
+#uF{padding:9px;height:auto}#uF::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:6px;background:var(--act);color:var(--onact);padding:8px 14px;margin-right:12px}.g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+</style>
+<dialog id="dU"><form id="fU"><h2>Upload a program</h2>
+  <input type="file" id="uF" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" aria-label="Program file">
+  <p id="uM" role="status">Choose the template you filled in, as an .xlsx or .csv file.</p><ul id="uE" hidden></ul>
+  <div id="uO" hidden style="display:grid;gap:16px"><label>Program name<input id="uName" maxlength="80" required></label>
+    <div class="g2"><label>Start date<input type="date" id="uD" required></label><label>Weeks<input type="number" id="uW" min="1" max="52" required></label></div><p id="uN" class="mut"></p>
+    <label id="uKL">Preview week<select id="uK"></select></label><div id="uV"></div></div>
+  <div class="row" style="justify-content:flex-end"><button type="button" data-x>Cancel</button><button class="go" id="uG" hidden>Save program</button></div></form></dialog>
 <dialog id="dI"><form id="fI"><h2>Import Peloton file</h2>
   <div id="iA"><p>On Peloton’s website, open your profile, then Workouts, and tap Download Workouts. Then choose that file here. You can upload your full history each week: anything already imported is skipped.</p></div>
   <input type="file" id="iF" accept=".csv,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel" aria-label="Peloton CSV file">
@@ -133,7 +147,7 @@ select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid 
 #menuD nav [aria-current]{background:var(--track);color:#fff}#menuD b{background:var(--soft);color:var(--ink);border-radius:99px;min-width:28px;padding:1px 9px;font-size:14px;text-align:center}
 #menuX{background:none;padding:0 12px;margin-top:18px;color:var(--act)}
 </style>
-<dialog id="menuD" aria-label="Menu"><h2>Forge</h2><nav><button data-go="T">Training<b id="nT" hidden></b></button><button data-go="D">To-dos<b id="nD" hidden></b></button><button data-go="C">Calendar</button><button data-go="A">Account and backup</button></nav><button id="menuX">Close</button></dialog>
+<dialog id="menuD" aria-label="Menu"><h2>Forge</h2><nav><button data-go="T">Training<b id="nT" hidden></b></button><button data-go="D">To-dos<b id="nD" hidden></b></button><button data-go="C">Calendar</button><button data-go="P">Programs</button><button data-go="A">Account and backup</button></nav><button id="menuX">Close</button></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script>
@@ -163,19 +177,22 @@ const PLAN=[
   {id:'fri.acc',name:'Accessory work',list:ACC}],
  [{id:'sat.warm',name:'Warm-up',list:WARM},{id:'sat.run',name:'Endurance run',pel:'Peloton',target:'Distance',km:[5,5.5,6,6.5]}],
  []];
+const KIND={'mon.day1':['strength',30],'mon.run':['run'],'wed.run':['run'],'thu.day3':['mobility',15],'fri.day5':['strength',30],'sat.run':['run']};
+PLAN.flat().forEach(b=>{if(KIND[b.id])[b.kind,b.min]=KIND[b.id]});
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const dow=s=>(dt(s).getDay()+6)%7,mon=s=>plus(s,-dow(s)),now=()=>iso(new Date()),fmt=(s,o)=>dt(s).toLocaleDateString('en-GB',o);
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],TYPES=['Strength class','Mobility class','Core class','Run'];
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null};
-let sel=now(),seen=sel,tasks=[],ses=[],months={},cfg={},cfgSeen=false,L=null,db=null,ready={};
+let sel=now(),seen=sel,tasks=[],ses=[],progs=[],months={},cfg={},cfgSeen=false,L=null,db=null,ready={};
 const ov=new Map(),chain={},openD=new Set();
 let rep={k:'once',days:[]},repT=rep,editT=null,editS=null,editG=null,open=null,tab='T';
 
 // saving
 let tt;function toast(m,undo){const t=$('toast'),b=t.lastElementChild;(document.querySelector('dialog[open]')||document.body).append(t);t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:4500)}
-const ok=()=>{if(L&&ready.tasks&&ready.training&&ready.days&&ready.plan)return true;toast('Not connected yet, so this can’t be saved. Try again in a moment.');return false};
+const loaded=()=>['tasks','training','days','plan','programs'].every(k=>ready[k]);
+const ok=()=>{if(L&&loaded())return true;toast('Not connected yet, so this can’t be saved. Try again in a moment.');return false};
 function write(path,fn){const p=(chain[path]||Promise.resolve()).then(()=>fn(db.doc(L+path)));chain[path]=p.catch(()=>{});
   return p.then(()=>true,e=>{toast(e?.code==='quota_exceeded'?'Storage is full, so that was not saved.':'That was not saved. Check your connection and try again.');return false})}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -189,31 +206,41 @@ async function setTk(ids,d,v){if(!ok())return draw();
   ids.forEach(i=>{const k=d+'|'+i;if(ov.get(k)===v)ov.delete(k)});draw();return res}
 
 // plan
-const week=d=>cfg.start?Math.floor(Math.round((dt(mon(d))-dt(cfg.start))/864e5)/7)+1:null;
-const blocks=d=>{const w=week(d);return w===null||(w>=1&&w<=4)?PLAN[dow(d)]:[]};
-const ids=b=>b.list?b.list.map((_,i)=>b.id+'.'+i):[b.id];
+const programs=()=>[...(cfg.start?[{id:'first',name:'Four-week plan',start:cfg.start,from:cfg.start,weeks:4,at:0}]:[]),...progs].sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:a.at-b.at);
+const active=d=>programs().filter(p=>p.from<=d&&(!p.until||d<=p.until)).pop()||null; // the latest one to have started wins
+const weekIn=(p,d)=>Math.floor(Math.round((dt(mon(d))-dt(p.start))/864e5)/7)+1;
+const week=d=>{const p=active(d);return p?weekIn(p,d):programs().length?0:null};
+const live=d=>{const p=active(d);return p&&weekIn(p,d)<=p.weeks?p:null};
+function resolve(p,w,i){if(p.id==='first')return PLAN[i];const k=(w-1)%(p.max||1)+1,on=x=>!x||x.includes(k);
+  return(p.days[i]||[]).filter(b=>on(b.weeks)).map(b=>{const it=b.items.map((x,n)=>[...x,n]).filter(x=>on(x[3])),note=b.notes.filter(x=>on(x[1])).map(x=>x[0]).join(', '),o={id:b.id,name:b.name,sub:[b.min?b.min+' min':'',note].filter(Boolean).join(' · '),pel:b.kind?'Peloton':'',kind:b.kind,min:b.min};
+    if(b.each&&it.length){o.list=it.map(x=>[x[0],[x[1],x[2]].filter(Boolean).join(' · ')]);o.keys=it.map(x=>x[4])}
+    else if(it.length)o.info=it.reduce((g,x)=>{if(!g.length||g.at(-1)[0]!==x[2])g.push([x[2],[]]);g.at(-1)[1].push([x[0],x[1]]);return g},[]);return o})}
+const blocks=d=>{if(!programs().length)return PLAN[dow(d)];const p=live(d);return p?resolve(p,weekIn(p,d),dow(d)):[]};
+const ids=b=>b.list?b.list.map((_,i)=>b.id+'.'+(b.keys?b.keys[i]:i)):[b.id];
 const bDone=(b,d)=>ids(b).every(i=>tk(i,d));
 const tgt=(b,w)=>cfg.targets?.['w'+(w||1)]?.[b.id]||(b.km?b.km[(w||1)-1]+' km':'');
 const box=(id,on,name,sub,cls)=>`<div class="ck"><label><input type="checkbox" id="k-${id}" data-k="${id}"${on?' checked':''}><span><em>${esc(name)}</em>${sub?`<small>${esc(sub)}</small>`:''}</span></label></div>`;
 function planUI(d){const w=week(d),b=blocks(d);
-  if(w!==null&&w<1)return`<div class="rest"><h3>Not started yet</h3><p>Week 1 begins on ${fmt(cfg.start,{weekday:'long',day:'numeric',month:'long'})}.</p></div>`;
-  if(w>4)return`<div class="rest"><h3>Four weeks done</h3><p style="margin-bottom:12px">To run the plan again, pick a new start date.</p><button class="go" data-p>Pick a start date</button></div>`;
-  if(!b.length)return`<div class="rest"><h3>Rest day</h3><p>Nothing to train. ${esc(DN[(dow(d)+1)%7])}: ${PLAN[(dow(d)+1)%7].map(x=>esc(x.name)).join(', ')}.</p></div>`;
+  const P=programs(),p=active(d);
+  if(P.length&&!p)return`<div class="rest"><h3>Not started yet</h3><p>${esc(P[0].name)} begins on ${fmt(P[0].from,{weekday:'long',day:'numeric',month:'long'})}.</p></div>`;
+  if(p&&!live(d))return`<div class="rest"><h3>Program finished</h3><p style="margin-bottom:12px">${esc(p.name)} is complete. Start it again or upload a new one.</p><button class="go" data-p>Go to Programs</button></div>`;
+  if(!b.length){const t=blocks(plus(d,1));return`<div class="rest"><h3>Rest day</h3><p>Nothing to train.${t.length?' '+esc(DN[dow(plus(d,1))])+': '+t.map(x=>esc(x.name)).join(', ')+'.':''}</p></div>`}
   return b.map(x=>{const n=x.list&&ids(x).filter(i=>tk(i,d)).length,t=x.target&&tgt(x,w);
-    return`<div class="blk">${box(x.id,bDone(x,d),x.name,x.list?n+' of '+x.list.length+' exercises':[x.sub,x.pel].filter(Boolean).join(' · '))}`+
-    (x.list?'<ul>'+x.list.map(([a,r],i)=>`<li>${box(x.id+'.'+i,tk(x.id+'.'+i,d),a,r)}</li>`).join('')+'</ul>':'')+
+    return`<div class="blk">${box(esc(x.id),bDone(x,d),x.name,x.list?n+' of '+x.list.length+' exercises':[x.sub,x.pel].filter(Boolean).join(' · '))}`+
+    (x.list?'<ul>'+x.list.map(([a,r],i)=>`<li>${box(esc(ids(x)[i]),tk(ids(x)[i],d),a,r)}</li>`).join('')+'</ul>':'')+
     (x.target?`<div class="tgt"><span>${t?esc(t):`<span class="mut">No ${x.target.toLowerCase()} set for ${w?'week '+w:'week 1'}</span>`}</span><button class="ed" data-g="${x.id}">${t?'Edit':'Set'}</button></div>`:'')+
     (x.info?`<details data-d="${x.id}"${openD.has(x.id)?' open':''}><summary>Exercises</summary><div class="pl">${x.info.map(([h,l])=>(h?`<h4>${esc(h)}</h4>`:'')+l.map(([a,r])=>`<p><span>${esc(a)}</span><span>${esc(r)}</span></p>`).join('')).join('')}</div></details>`:'')+'</div>'}).join('')}
 $('plan').addEventListener('toggle',e=>{const i=e.target.dataset?.d;if(i)e.target.open?openD.add(i):openD.delete(i)},true);
 $('plan').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const b=blocks(sel).find(b=>b.id===k);setTk(b?ids(b):[k],sel,e.target.checked)};
-$('plan').onclick=e=>{const g=e.target.closest('[data-g]');if(g)openG(g.dataset.g);if(e.target.closest('[data-p]'))openP()};
+$('plan').onclick=e=>{const g=e.target.closest('[data-g]');if(g)openG(g.dataset.g);if(e.target.closest('[data-p]'))go('P')};
 const saveCfg=o=>{const had=cfgSeen;cfgSeen=true;return write('settings/plan',r=>had?r.update(o):r.set(o))};
 function openG(id){const b=PLAN.flat().find(b=>b.id===id),w=week(sel)||1;editG={id,w};$('hG').textContent=b.name+', week '+w;$('gT').placeholder=b.target==='Distance'?'For example 8 km easy':'Repeats, length and recovery';$('gT').value=tgt(b,w);show('G')}
 $('fG').onsubmit=e=>{e.preventDefault();if(!ok())return;const {id,w}=editG;saveCfg({targets:{['w'+w]:{[id]:$('gT').value.trim()}}});close()};
-const setStart=d=>{if(ok())saveCfg({start:mon(d)})};
-function openP(){$('pD').value=cfg.start||mon(now());show('P')}
-$('fP').onsubmit=e=>{e.preventDefault();if($('pD').value&&ok()){setStart($('pD').value);close()}};
-$('w0').onclick=()=>setStart(now());$('w1').onclick=()=>setStart(plus(now(),7));$('chg').onclick=openP;
+const setStart=d=>{if(ok())saveCfg({start:mon(d)})};let editP='first';
+function openP(id='first'){editP=id;const p=programs().find(p=>p.id===id);$('pN').textContent=p?p.name:'Four-week plan';$('pD').value=p?p.from:mon(now());show('P')}
+$('fP').onsubmit=e=>{e.preventDefault();const v=$('pD').value;if(!v||!ok())return;if(editP==='first')setStart(v);else write('programs/'+editP,r=>r.update({from:v,start:mon(v),until:null}));close()};
+$('w0').onclick=()=>setStart(now());$('w1').onclick=()=>setStart(plus(now(),7));$('chg').onclick=()=>openP(shown4()?.id);
+const shown4=()=>active(sel)||programs()[0];
 
 // to-dos
 const ticked=(t,d)=>tk(t.id,d);
@@ -253,14 +280,14 @@ $('delS').onclick=()=>{if(!ok())return;const s=editS;close();write('training/'+s
 $('newS').onclick=()=>openS(null);$('sess').onclick=e=>{const b=e.target.closest('[data-s]'),s=b&&ses.find(s=>s.id===b.dataset.s);if(s)openS(s)};
 const exT=x=>x.name+(x.sets||x.reps?' '+[x.sets,x.reps].filter(Boolean).join('×'):'')+(x.kg!=null?' '+x.kg+' kg':'');
 function show(k){open=k;$('d'+k).showModal()}
-function close(){for(const k of 'TSGPI')$('d'+k).close()}
-for(const k of 'TSGPI'){$('d'+k).onclose=()=>open=null;$('d'+k).querySelector('[data-x]').onclick=close}
+function close(){for(const k of 'TSGPIU')$('d'+k).close()}
+for(const k of 'TSGPIU'){$('d'+k).onclose=()=>open=null;$('d'+k).querySelector('[data-x]').onclick=close}
 
 // Peloton import: rows become a plan check-off, additional work or nothing. cfg.imp remembers each row by id.
 let imp=[];
-function csv(t){t=t.replace(/^\uFEFF/,'');const h=t.split(/\r?\n/,1)[0],sep=[',',';','\t'].sort((a,b)=>h.split(b).length-h.split(a).length)[0];const out=[];let row=[],c='',q=false;
+function csv(t,keep){t=t.replace(/^\uFEFF/,'');const h=t.split(/\r?\n/,1)[0],sep=[',',';','\t'].sort((a,b)=>h.split(b).length-h.split(a).length)[0];const out=[];let row=[],c='',q=false;
   for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===sep){row.push(c);c=''}else if(x==='\n'){row.push(c.replace(/\r$/,''));out.push(row);row=[];c=''}else c+=x}
-  if(c||row.length){row.push(c);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
+  if(c||row.length){row.push(c);out.push(row)}return keep?out:out.filter(r=>r.some(x=>x.trim()))}
 function when(v){const m=v.match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::\d\d)?\s*\(?\s*([^)]*)/);if(!m)return null;const z=m[6].trim(),o=z.match(/^(?:UTC|GMT)?([+-])(\d\d?):?(\d\d)?$/i);
   if(/^(UTC|GMT|Z)$/i.test(z)||o){const off=o?(o[1]==='-'?-1:1)*(+o[2]*60+ +(o[3]||0)):0,d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-off*6e4);return{date:iso(d),at:d.getTime()}}
   return{date:m[1]+'-'+m[2]+'-'+m[3],at:new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime()}}
@@ -272,16 +299,18 @@ function rowsOf(t){const a=csv(t),H=(a.shift()||[]).map(x=>x.trim()),col=re=>H.f
 const plain=t=>!t.replace(/peloton|just work ?out|strength|training|workout|minutes?|mins?|\d+|[^\p{L}]/giu,'').trim();
 const isStr=r=>/strength|gym/i.test(r.disc)||!r.disc&&r.plain;
 const WANT={'mon.day1':/day\s*1\b|fundamental strength/i,'thu.day3':/day\s*3\b/i,'fri.day5':/day\s*5\b|unilateral strength/i,'wed.run':/norwegian/i};
-const slots=d=>{const w=week(d);return w>=1&&w<=4?PLAN.flatMap((p,i)=>p.filter(b=>b.pel).map(b=>({b,d:plus(mon(d),i)}))):[]};
+const slots=d=>DN.flatMap((_,i)=>{const x=plus(mon(d),i);return blocks(x).filter(b=>b.kind).map(b=>({b,d:x}))});
+const core=t=>t.toLowerCase().replace(/^day\s*\d+\s*[:.-]?\s*/,'').replace(/^\d+\s*min\s*/,'').trim(),dayNo=t=>t.match(/\bday\s*(\d+)\b/i)?.[1];
+const named=(b,t)=>WANT[b.id]?.test(t)||!!dayNo(t)&&dayNo(b.name)===dayNo(t)||b.kind!=='run'&&core(b.name).length>11&&t.toLowerCase().includes(core(b.name));
 function guess(rows){const taken=new Set(Object.values(cfg.imp||{}));const give=(r,s)=>{r.to=s.b.id+'|'+s.d;taken.add(r.to)},free=s=>!taken.has(s.b.id+'|'+s.d);
-  for(const r of rows){const s=slots(r.date).find(s=>WANT[s.b.id]?.test(r.title)&&free(s));r.to='add';if(s)give(r,s)}
-  const fit=(r,b)=>{if(/run/.test(b.id))return/^(outdoor |tread )?run/i.test(r.disc)?r.min+1:0;const p=parseInt(b.sub),near=100-Math.abs(r.min-p);
-    if(b.id==='thu.day3')return(/stretch|yoga|mobil/i.test(r.disc)||/mobil/i.test(r.title))&&r.min>=p/2&&r.min<=p*2?near+100:r.splus&&r.min>=10&&r.min<=22?near:0;
-    return isStr(r)&&r.min>=(r.splus?20:p/2)&&r.min<=p*2?near:0};
+  for(const r of rows){const s=slots(r.date).find(s=>named(s.b,r.title)&&free(s));r.to='add';if(s)give(r,s)}
+  const fit=(r,b)=>{if(b.kind==='run')return/^(outdoor |tread )?run/i.test(r.disc)?r.min+1:0;const p=b.min,near=p?100-Math.abs(r.min-p):50,most=!p||r.min<=p*2;
+    if(b.kind==='mobility')return(/stretch|yoga|mobil/i.test(r.disc)||/mobil/i.test(r.title))&&r.min>=(p||0)/2&&most?near+100:r.splus&&(p?r.min>=p*2/3&&r.min<=p+7:r.min<=25)?near:0;
+    return isStr(r)&&r.min>=(p?r.splus?p*2/3:p/2:15)&&most?near:0};
   for(const d of new Set(rows.map(r=>r.date)))for(const s of slots(d).filter(s=>s.d===d&&free(s))){const best=rows.filter(r=>r.date===d&&r.to==='add'&&fit(r,s.b)).sort((a,b)=>fit(b,s.b)-fit(a,s.b))[0];if(best)give(best,s)}
   // Strength+ done on another day: suggest the open plan day that week with the closest length, marked as a guess.
-  for(const r of rows.filter(r=>r.splus&&r.to==='add')){const gap=s=>Math.abs(r.min-parseInt(s.b.sub)),away=s=>Math.abs(dt(s.d)-dt(r.date)),
-    s=slots(r.date).filter(s=>/day\d/.test(s.b.id)&&s.d!==r.date&&s.d<=now()&&free(s)&&!tk(s.b.id,s.d)&&gap(s)<=7).sort((a,b)=>gap(a)-gap(b)||away(a)-away(b))[0];
+  for(const r of rows.filter(r=>r.splus&&r.to==='add')){const gap=s=>Math.abs(r.min-s.b.min),away=s=>Math.abs(dt(s.d)-dt(r.date)),
+    s=slots(r.date).filter(s=>s.b.kind!=='run'&&s.b.min&&s.d!==r.date&&s.d<=now()&&free(s)&&!tk(s.b.id,s.d)&&gap(s)<=7).sort((a,b)=>gap(a)-gap(b)||away(a)-away(b))[0];
     if(s){give(r,s);r.chk=true}}
   return rows}
 const impMsg=t=>{$('iM').hidden=!t;$('iM').textContent=t};
@@ -302,27 +331,81 @@ $('fI').onsubmit=async e=>{e.preventDefault();if(!imp.length||!ok())return;const
   close();imp=[];const c=rows.filter(r=>r.to.includes('|')).length;
   toast([c?c+' checked off':'',adds.length?adds.length+' added as additional work':''].filter(Boolean).join(', ')||'Done. Nothing was added.',()=>{Object.entries(ticks).forEach(([d,s])=>setTk([...s],d,false));adds.forEach(r=>write('training/'+r.id,x=>x.delete()));saveCfg({imp:Object.fromEntries(rows.map(r=>[r.id,'']))})})};
 
+// programs
+const D3={day:'numeric',month:'short',year:'numeric'},endOf=p=>{const P=programs(),e=plus(p.start,p.weeks*7-1),n=P[P.indexOf(P.find(x=>x.id===p.id))+1];return[p.until,e,n&&plus(n.from,-1)].filter(Boolean).sort()[0]};
+function drawProgs(){const n=now(),P=programs();put($('pgL'),P.length?P.map(p=>{const e=endOf(p),st=p.from>n?'Upcoming':e<n?'Finished':'Current';
+  return`<div class="pg"><i>${st}</i><h3>${esc(p.name)}</h3><p class="mut">${fmt(p.from,D3)} to ${fmt(e<p.from?p.from:e,D3)} · ${p.weeks===1?'1 week':p.weeks+' weeks'}</p><div class="row"><button data-s="${esc(p.id)}">Change start date</button>${p.id==='first'||st==='Finished'?'':`<button data-r="${esc(p.id)}">${st==='Current'?'End now':'Remove'}</button>`}</div></div>`}).join(''):'<p class="mut">No program yet. Set a start date on the Training page or upload one.</p>')}
+$('pgL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)return openP(b.dataset.s);const p=progs.find(p=>p.id===b.dataset.r);if(!p||!ok())return;const o=strip(p),n=now();
+  if(p.from<n)write('programs/'+p.id,r=>r.update({until:plus(n,-1)}));else write('programs/'+p.id,r=>r.delete());
+  toast(p.from<n?'Ended. Past days are kept.':'Program removed.',()=>write('programs/'+p.id,r=>r.set(o)))};
+
+// a small .xlsx reader: unzip, then take the text of the Program sheet
+async function xlsx(buf){const v=new DataView(buf),u8=new Uint8Array(buf),T=new TextDecoder();let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+  const Z={};for(let i=0,o=v.getUint32(e+16,true),n=v.getUint16(e+10,true);i<n;i++){const nl=v.getUint16(o+28,true);Z[T.decode(u8.subarray(o+46,o+46+nl))]=[v.getUint16(o+10,true),v.getUint32(o+20,true),v.getUint32(o+42,true)];o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true)}
+  const xml=async n=>{if(!Z[n])return null;const[m,size,at]=Z[n],a=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),raw=u8.slice(a,a+size);return new DOMParser().parseFromString(m?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():T.decode(raw),'text/xml')};
+  const els=(x,n)=>x?[...x.getElementsByTagNameNS('*',n)]:[],txt=x=>els(x,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const rel=Object.fromEntries(els(await xml('xl/_rels/workbook.xml.rels'),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/')]));
+  const sh=els(await xml('xl/workbook.xml'),'sheet').map(x=>[x.getAttribute('name'),rel[[...x.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId').value]]),pick=sh.find(x=>/^program/i.test(x[0]))||sh[0];
+  const S=els(await xml('xl/sharedStrings.xml'),'si').map(txt),out=[];
+  for(const row of els(await xml(pick[1]),'row')){const r=[],n=+row.getAttribute('r')||out.length+1;for(const c of els(row,'c')){const k=[...c.getAttribute('r').replace(/\d/g,'')].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1,t=c.getAttribute('t'),val=els(c,'v')[0]?.textContent??'';r[k]=t==='s'?S[+val]:t==='inlineStr'?txt(c):val}out[n-1]=r}
+  return Array.from(out,r=>Array.from(r||[],x=>x??''))}
+const DAYS=[/^(mon|mo\b|montag)/i,/^(tue|di\b|dienstag)/i,/^(wed|mi\b|mittwoch)/i,/^(thu|do\b|donnerstag)/i,/^(fri|fr\b|freitag)/i,/^(sat|sa\b|samstag)/i,/^(sun|so\b|sonntag)/i];
+function weeksOf(t){if(/^(all|every|each)/i.test(t))return null;const out=[];for(const x of t.replace(/weeks?/gi,'').split(/[,;&]/)){const m=x.trim().match(/^(\d{1,2})(?:\.0)?(?:\s*(?:-|–|to)\s*(\d{1,2}))?$/i);if(!m)return;const a=+m[1],b=+(m[2]||a);if(a<1||b>52||b<a)return;for(let i=a;i<=b;i++)out.push(i)}return[...new Set(out)].sort((a,b)=>a-b)}
+function parseProgram(rows){const K={week:/^week/i,day:/^day/i,name:/^workout/i,min:/^(minutes|min\b|length)/i,pel:/^peloton/i,chk:/^check/i,sec:/^(section|block)/i,ex:/^exercise/i,amt:/^(amount|sets|reps)/i};
+  const h=rows.findIndex(r=>r.some(x=>K.day.test(x.trim()))&&r.some(x=>K.name.test(x.trim())));if(h<0)return null;const C={};for(const k in K)C[k]=rows[h].findIndex(x=>K[k].test(x.trim()));
+  const days=DN.map(()=>[]),bad=[];let day=[],name='',wk=null,sec='';
+  rows.slice(h+1).forEach((r,i)=>{const n=h+i+2,g=k=>C[k]<0?'':(r[C[k]]||'').trim(),v=Object.fromEntries(Object.keys(K).map(k=>[k,g(k)]));if(!Object.values(v).some(Boolean))return;const err=t=>bad.push('Row '+n+': '+t);
+    if(v.day){day=v.day.split(/[,/&]/).map(x=>DAYS.findIndex(q=>q.test(x.trim())));if(day.some(x=>x<0)){day=[];name='';return err('“'+v.day+'” is not a day.')}if(!v.name)name=''}
+    if(v.name){name=v.name;sec=''}if(v.name||v.day||v.week){if(v.week){const w=weeksOf(v.week);if(w===undefined)return err('“'+v.week+'” is not a week number.');wk=w}else wk=null}
+    if(/^rest( day)?$/i.test(name))return;if(!day.length)return err('no day is set.');if(!name)return err('no workout name is set.');if(v.sec)sec=v.sec;
+    let kind;if(v.pel&&!/^(no|none|-)$/i.test(v.pel)){kind=/run/i.test(v.pel)?'run':/mobil|stretch|yoga/i.test(v.pel)?'mobility':/strength/i.test(v.pel)?'strength':'';if(!kind)err('Peloton type “'+v.pel+'” is not Strength, Mobility or Run.')}
+    for(const d of new Set(day)){let b=days[d].find(b=>b.name.toLowerCase()===name.toLowerCase());if(!b)days[d].push(b={name,kind:'',min:0,each:null,items:[],notes:[],weeks:[]});
+      if(kind)b.kind=kind;if(num(v.min))b.min=Math.round(num(v.min));if(v.chk)b.each=/each|exercise/i.test(v.chk);if(!wk)b.weeks=null;else if(b.weeks)b.weeks=[...new Set([...b.weeks,...wk])].sort((a,b)=>a-b);
+      if(v.ex)b.items.push([v.ex,v.amt,sec,wk]);else if(v.amt)b.notes.push([v.amt,wk])}});
+  days.flat().forEach(b=>{b.each??=!b.kind});const all=days.flat().flatMap(b=>[b.weeks,...b.items.map(x=>x[3]),...b.notes.map(x=>x[1])]).filter(Boolean).flat();
+  return{days,max:Math.max(1,...all),bad}}
+let upl=null;
+function openU(){upl=null;$('uF').value='';$('uM').textContent='Choose the template you filled in, as an .xlsx or .csv file.';uUI();show('U')}
+$('up').onclick=()=>{if(ok())openU()};
+function uUI(){const has=!!upl&&upl.days.some(d=>d.length);$('uO').style.display=has?'grid':'none';$('uO').hidden=$('uG').hidden=!has;const bad=upl?.bad||[];$('uE').hidden=!bad.length;$('uE').innerHTML=bad.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')+(bad.length>12?`<li>And ${bad.length-12} more.</li>`:'');if(has){$('uKL').hidden=upl.max<2;uNote();uView()}}
+function uNote(){const w=+$('uW').value,d=$('uD').value,p=d&&live(d),t=[];if(w>upl.max&&upl.max>1)t.push(`The file covers ${upl.max} weeks, so weeks after that repeat them in order.`);if(p)t.push(`It takes over from ${p.name} on ${fmt(d,D3)}.`);if(d&&dow(d))t.push(`Week 1 is the week of ${fmt(mon(d),{day:'numeric',month:'long'})}, and days before your start date are left out.`);$('uN').textContent=t.join(' ')}
+function uView(){const k=+$('uK').value||1,on=x=>!x||x.includes(k);$('uV').innerHTML=DN.map((_,i)=>{const l=upl.days[i].map((b,j)=>[b,j]).filter(([b])=>on(b.weeks));
+  return`<h3>${fmt(plus('2026-12-28',i),{weekday:'long'})}</h3>`+(l.length?l.map(([b,j])=>`<div class="ub"><input value="${esc(b.name)}" data-n="${i}.${j}" aria-label="Workout name" maxlength="120"><p class="mut">${esc([b.min?b.min+' min':'',b.kind?'Peloton '+b.kind:'',b.notes.filter(x=>on(x[1])).map(x=>x[0]).join(', '),b.items.length?b.each?'a checkbox per exercise':'one checkbox':''].filter(Boolean).join(' · '))}</p>${b.items.length?`<p>${esc(b.items.filter(x=>on(x[3])).map(x=>x[0]+(x[1]?', '+x[1]:'')).join('\n'))}</p>`:''}<div class="row"><select data-m="${i}.${j}" aria-label="Day">${DN.map((_,q)=>`<option value="${q}"${q===i?' selected':''}>${fmt(plus('2026-12-28',q),{weekday:'long'})}</option>`).join('')}</select><button type="button" data-q="${i}.${j}">Remove</button></div></div>`).join(''):'<p class="mut">Rest</p>')}).join('')}
+$('uF').onchange=async e=>{const f=e.target.files[0];if(!f)return;upl=null;let rows=null;try{rows=/\.csv$/i.test(f.name)?csv(await f.text(),true):await xlsx(await f.arrayBuffer())}catch{}
+  const x=rows&&parseProgram(rows);if(!x)$('uM').textContent=rows?'I can’t find the Day and Workout columns. Use the headings from the template.':'I can’t read that file. Save it as .xlsx or .csv and try again.';
+  else if(!x.days.some(d=>d.length)){$('uM').textContent='The Program sheet has no workouts in it yet.';upl=x}
+  else{upl=x;const last=programs().filter(p=>endOf(p)>=now()).map(endOf).sort().pop();$('uM').textContent=x.bad.length?'These rows were left out. Fix them in the sheet and choose the file again, or carry on without them.':'Check each day, then save. To change exercises, edit the sheet and choose it again.';
+    $('uName').value=f.name.replace(/\.\w+$/,'').replace(/[-_]+/g,' ').trim();$('uD').value=last?plus(last,1):plus(mon(now()),7);$('uW').value=x.max>1?x.max:4;$('uK').innerHTML=[...Array(x.max)].map((_,i)=>`<option value="${i+1}">Week ${i+1}</option>`).join('')}uUI()};
+$('uD').onchange=$('uW').oninput=()=>upl&&uNote();$('uK').onchange=uView;
+$('uV').oninput=e=>{const n=e.target.dataset.n;if(n){const[i,j]=n.split('.');upl.days[i][j].name=e.target.value}};
+$('uV').onchange=e=>{const m=e.target.dataset.m;if(m){const[i,j]=m.split('.');upl.days[e.target.value].push(upl.days[i].splice(j,1)[0]);uView()}};
+$('uV').onclick=e=>{const q=e.target.dataset.q;if(q){const[i,j]=q.split('.');upl.days[i].splice(j,1);uUI()}};
+$('fU').onsubmit=e=>{e.preventDefault();const from=$('uD').value,w=Math.round(+$('uW').value),name=$('uName').value.trim();if(!upl||!from||!(w>=1&&w<=52)||!name||!ok())return;const id=uid();
+  const days=upl.days.map((d,i)=>d.map((b,j)=>({...b,name:b.name.trim()||'Workout',id:id+'-'+i+'-'+j})));
+  write('programs/'+id,r=>r.set({name,from,start:mon(from),weeks:w,max:upl.max,days,at:Date.now()}));close();sel=from;go('P');toast(name+' starts on '+fmt(from,{weekday:'long',day:'numeric',month:'long'})+'.')};
+
 // drawing
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 function draw(){const f=document.activeElement?.id,n=now(),w=week(sel),b=blocks(sel),l=list(sel).sort((a,b)=>a.at-b.at);
-  const T=tab==='T',dayPage=T||tab==='D',inPlan=w>=1&&w<=4;
-  $('day').textContent=dayPage?fmt(sel,{weekday:'long'}):tab==='C'?'Calendar':'Account';
-  $('date').textContent=dayPage?(sel===n?'Today, ':'')+fmt(sel,{day:'numeric',month:'long',...(sel.slice(0,4)!==n.slice(0,4)&&{year:'numeric'})})+(inPlan?`, week ${w} of 4`:''):tab==='C'?'Your days at a glance':'Sync, backup and sign-out';
+  const T=tab==='T',dayPage=T||tab==='D',prog=live(sel),inPlan=!!prog;
+  $('day').textContent=dayPage?fmt(sel,{weekday:'long'}):{C:'Calendar',P:'Programs',A:'Account'}[tab];
+  $('date').textContent=dayPage?(sel===n?'Today, ':'')+fmt(sel,{day:'numeric',month:'long',...(sel.slice(0,4)!==n.slice(0,4)&&{year:'numeric'})})+(inPlan?`, week ${w} of ${prog.weeks}`:''):{C:'Your days at a glance',P:'What you train, and when',A:'Sync, backup and sign-out'}[tab];
   $('dnav').hidden=$('lane').hidden=!dayPage;$('today').hidden=sel===n;
   const bd=b.filter(x=>bDone(x,sel)).length,ld=l.filter(t=>isDone(t,sel)).length,all=T?b.length:l.length,c=T?bd:ld;
   for(const[k,left]of[['T',b.length-bd],['D',l.length-ld]]){const e=$('n'+k);e.hidden=!left;e.textContent=left;e.setAttribute('aria-label',left+' left')}
-  for(const k of 'TDCA')$('pane'+k).hidden=tab!==k;$('allT').hidden=!T;
+  for(const k of 'TDCPA')$('pane'+k).hidden=tab!==k;$('allT').hidden=!T;
   document.querySelectorAll('[data-go]').forEach(e=>e.dataset.go===tab?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
   $('bar').style.width=(all?c/all*100:0)+'%';$('count').textContent=all?(c===all?'Everything done':c+' of '+all+' done'):!T?'No to-dos':inPlan?'Rest day':'Nothing planned';
-  if(tab==='C')drawCal();
-  $('setup').hidden=!!cfg.start||!ready.plan;for(const[i,k]of[[0,'w0'],[7,'w1']])$(k).textContent=(i?'Next week, ':'This week, ')+fmt(plus(mon(n),i),{day:'numeric',month:'short'});
+  if(tab==='C')drawCal();if(tab==='P')drawProgs();
+  $('setup').hidden=!!programs().length||!ready.plan||!ready.programs;for(const[i,k]of[[0,'w0'],[7,'w1']])$(k).textContent=(i?'Next week, ':'This week, ')+fmt(plus(mon(n),i),{day:'numeric',month:'short'});
   put($('plan'),planUI(sel));for(const i of $('plan').querySelectorAll('[data-k]')){const x=b.find(x=>x.id===i.dataset.k);i.checked=x?bDone(x,sel):tk(i.dataset.k,sel);i.indeterminate=false}
   put($('sess'),ses.filter(s=>s.date===sel).map(s=>`<button class="ses" data-s="${esc(s.id)}"><b>${esc(s.type)}</b>\n<span class="mut">${esc(['Additional work',s.min?s.min+' min':''].filter(Boolean).join(' · '))}</span>${s.ex?.length?'\n'+esc(s.ex.map(exT).join('\n')):''}${s.note?'\n'+esc(s.note):''}</button>`).join(''));
   $('noTodo').hidden=!!l.length||!ready.tasks;
   put($('todos'),l.map(t=>{const k=t.days?streak(t,sel):0,sub=t.days?daysText(t.days)+(k>1?' · '+k+' in a row':''):t.date<sel?'From '+fmt(t.date,{weekday:'short',day:'numeric',month:'short'}):'';
     return`<li class="ck"><label><input type="checkbox" id="c-${esc(t.id)}" data-t="${esc(t.id)}"${isDone(t,sel)?' checked':''}><span><em>${esc(t.title)}</em>${sub?`<small>${sub}</small>`:''}</span></label><button class="ed" data-e="${esc(t.id)}" aria-label="Edit ${esc(t.title)}">Edit</button></li>`}).join(''));
   for(const i of $('todos').querySelectorAll('[data-t]')){const t=l.find(t=>t.id===i.dataset.t);if(t)i.checked=isDone(t,sel)}
-  put($('wks'),cfg.start?`<div><span></span>${DN.map(d=>`<span>${d[0]}</span>`).join('')}</div>`+[0,1,2,3].map(i=>`<div><span>Week ${i+1}</span>${DN.map((x,j)=>{const d=plus(cfg.start,i*7+j),p=PLAN[j],k=p.filter(b=>bDone(b,d)).length;return`<button data-d="${d}" aria-pressed="${d===sel}" class="${p.length&&k===p.length?'f':k?'h':''}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}, ${p.length?k+' of '+p.length+' done':'rest'}">${p.length?dt(d).getDate():'–'}</button>`}).join('')}</div>`).join(''):'<p class="mut">Set a start date to see your four weeks.</p>');
+  const wp=shown4();$('wT').textContent=wp?wp.name:'The whole program';$('chg').hidden=!wp;
+  put($('wks'),wp?`<div><span></span>${DN.map(d=>`<span>${d[0]}</span>`).join('')}</div>`+[...Array(wp.weeks)].map((_,i)=>`<div><span>Week ${i+1}</span>${DN.map((x,j)=>{const d=plus(wp.start,i*7+j),p=active(d)?.id===wp.id||d>=wp.from&&!active(d)?resolve(wp,i+1,j):[],k=p.filter(b=>bDone(b,d)).length;return`<button data-d="${d}" aria-pressed="${d===sel}" class="${p.length&&k===p.length?'f':k?'h':''}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}, ${p.length?k+' of '+p.length+' done':'rest'}">${p.length?dt(d).getDate():'–'}</button>`}).join('')}</div>`).join(''):'<p class="mut">Set a start date to see your weeks.</p>');
   if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
 $('wks').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;draw();scrollTo(0,0)}};
 const go=k=>{$('menuD').close();if(tab===k)return;tab=k;if(k==='C')cal=sel.slice(0,7);draw();scrollTo(0,0)};
@@ -331,7 +414,7 @@ $('menuD').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.g
 
 // calendar: green all done, yellow part done or 30+ active minutes, red nothing done, grey rest or before the start
 let cal=sel.slice(0,7);
-const firstDay=()=>[cfg.start,...tasks.map(t=>t.from||t.date),...ses.map(s=>s.date),...Object.values(months).flatMap(m=>Object.keys(m.d||{}))].filter(Boolean).sort()[0];
+const firstDay=()=>[...programs().map(p=>p.from),...tasks.map(t=>t.from||t.date),...ses.map(s=>s.date),...Object.values(months).flatMap(m=>Object.keys(m.d||{}))].filter(Boolean).sort()[0];
 function dayState(d,first){const n=now();if(d>n)return'';if(!first||d<first)return'n';
   const b=blocks(d),l=list(d),total=b.length+l.length,done=b.filter(x=>bDone(x,d)).length+l.filter(t=>isDone(t,d)).length,min=ses.filter(s=>s.date===d).reduce((a,s)=>a+(s.min||0),0);
   if(total&&done===total)return'g';if(done||min>=30||b.some(x=>ids(x).some(i=>tk(i,d))))return'y';return!total?'n':d===n?'':'r'}
@@ -356,10 +439,10 @@ async function load(){await window.cloudReady;const c=self.claude;if(!c?.use)ret
   if(!id){clearTimeout(slow);return say('Please sign in to load your days.')}
   db=d;L='data/users/'+id+'/lists/';
   const fail=()=>{clearTimeout(slow);L=null;say('The connection to your saved days was lost. Reopen the page to carry on.')};
-  const sub=(n,fn)=>db.collection(L+n).onSnapshot(s=>{fn(s.docs.map(x=>({...x.data(),id:x.id})));if(!s.metadata.fromCache){ready[n]=1;if(ready.tasks&&ready.training&&ready.days&&ready.plan){clearTimeout(slow);say('')}}draw()},fail);
-  sub('tasks',a=>tasks=a.filter(t=>t.title));sub('training',a=>ses=a.filter(s=>s.date&&s.type).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:y.at-x.at));
+  const sub=(n,fn)=>db.collection(L+n).onSnapshot(s=>{fn(s.docs.map(x=>({...x.data(),id:x.id})));if(!s.metadata.fromCache){ready[n]=1;if(loaded()){clearTimeout(slow);say('')}}draw()},fail);
+  sub('programs',a=>progs=a.filter(p=>p.from&&p.start&&p.weeks&&Array.isArray(p.days)));sub('tasks',a=>tasks=a.filter(t=>t.title));sub('training',a=>ses=a.filter(s=>s.date&&s.type).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:y.at-x.at));
   sub('days',a=>months=Object.fromEntries(a.map(m=>[m.id,m])));
-  db.doc(L+'settings/plan').onSnapshot(s=>{if(s.exists){cfg=s.data();cfgSeen=true}if(!s.metadata.fromCache){ready.plan=1;if(ready.tasks&&ready.training&&ready.days){clearTimeout(slow);say('')}}draw()},fail)}
+  db.doc(L+'settings/plan').onSnapshot(s=>{if(s.exists){cfg=s.data();cfgSeen=true}if(!s.metadata.fromCache){ready.plan=1;if(loaded()){clearTimeout(slow);say('')}}draw()},fail)}
 
 const h=self.claude?.hot,F=['title','tT','sType','sMin','sNote','gT','pD'];
 h?.snapshot?.(()=>({sel,rep,repT,open,editT,editS,editG,imp,openD:[...openD],v:F.map(i=>$(i).value)}));
