@@ -27,7 +27,7 @@ input,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-
 <style>
 .track{background:var(--track);color:#fff;padding-top:calc(20px + env(safe-area-inset-top,0px))}
 .track h1{font-size:clamp(46px,11vw,72px)}.track p{font-size:17px}
-.nav button{background:var(--deep);color:#fff;min-width:44px;padding:0 13px}
+.nav button{background:var(--deep);color:#fff;min-width:44px;padding:0 13px}#menu{display:flex;align-items:center;gap:9px}.track h1{margin-top:14px}
 .track :focus-visible{outline-color:#fff}
 .lane{position:relative;height:72px;margin-top:18px;border-block:3px solid #fff;overflow:hidden}
 .lane i{position:absolute;inset:0 auto 0 0;background:var(--deep);border-right:3px solid #fff;transition:width .4s}.lane i[style="width:0%"]{border:0}
@@ -35,9 +35,9 @@ input,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-
 .foot{height:14px}
 </style>
 <header class="track"><div class="w">
-  <div class="row sp"><p id="wk">Your training plan</p><div class="row nav"><button id="today" hidden>Back to today</button><button id="prev" aria-label="Previous day">‹</button><button id="next" aria-label="Next day">›</button></div></div>
+  <div class="row sp nav"><button id="menu" aria-haspopup="dialog"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M0 2h20M0 8h20M0 14h20" stroke="currentColor" stroke-width="2.6"/></svg>Menu</button><div class="row" id="dnav"><button id="today" hidden>Back to today</button><button id="prev" aria-label="Previous day">‹</button><button id="next" aria-label="Next day">›</button></div></div>
   <h1 id="day">Today</h1><p id="date"></p></div>
-  <div class="lane"><i id="bar" style="width:0%"></i><div class="w" id="count"></div></div><div class="foot"></div>
+  <div class="lane" id="lane"><i id="bar" style="width:0%"></i><div class="w" id="count"></div></div><div class="foot"></div>
 </header>
 
 <style>
@@ -68,20 +68,30 @@ summary::after{content:"+";margin-left:auto;font-size:22px}[open]>summary::after
 .ses{display:block;width:100%;text-align:left;padding:12px 16px;margin-top:10px;font-weight:400;overflow-wrap:anywhere;white-space:pre-line}
 .ses b{font-weight:600;font-size:18px}
 #newS{margin-top:14px;width:100%}
-.all{border-top:1px solid var(--line);padding-block:12px calc(100px + env(safe-area-inset-bottom,0px))}
+#cG{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:16px}#cG span{text-align:center;font-size:14px;color:var(--mut)}
+#cG button{padding:0;aspect-ratio:1;min-height:44px;max-height:84px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;line-height:1.15;background:none;border:1px solid var(--line)}
+#cG button small{font-size:14px;min-height:16px}#cG .now{outline:3px solid var(--ink);outline-offset:-3px}#cG button:focus-visible{outline:3px solid var(--act);outline-offset:1px}
+#cG .g,#cL .g{background:#1f7a3d;color:#fff;border-color:#1f7a3d}#cG .y,#cL .y{background:#f4c430;color:#2b2000;border-color:#f4c430}#cG .r,#cL .r{background:#c62828;color:#fff;border-color:#c62828}#cG .n,#cL .n{background:var(--soft);color:var(--mut)}
+#cS{margin-top:14px}#cL{margin-top:16px;display:grid;gap:8px}#cL li{display:flex;gap:12px;align-items:center}#cL i{font-style:normal;font-weight:600;flex:none;width:30px;height:30px;border-radius:7px;display:grid;place-items:center}
+#paneA #sy{margin-top:10px}
+.all{border-top:1px solid var(--line);padding-block:12px calc(70px + env(safe-area-inset-bottom,0px))}
 .wks{display:grid;gap:8px;margin-top:8px}.wks>div{display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr));gap:4px;align-items:center;font-size:14px}
 .wks span{text-align:center}.wks span:first-child{text-align:left}.wks button{padding:0;font-weight:500}.wks .f{background:var(--track);color:#fff}.wks .h{background:light-dark(#f0b9ad,#5d3027)}.wks [aria-pressed=true]{outline:3px solid var(--act);outline-offset:-3px}
 </style>
 <div id="warn" hidden><div class="w row sp"><span id="warnT"></span><button id="warnB">Try again</button></div></div>
 <p id="msg" role="status"><span class="w" style="display:block">Loading your saved days…</span></p>
 <main class="w two">
-  <section id="paneT" role="tabpanel" aria-labelledby="tabT"><div id="setup" hidden><h2>When does week 1 start?</h2><p>The plan runs for four weeks from a Monday.</p><div class="row"><button id="w0"></button><button class="go" id="w1"></button></div></div>
+  <section id="paneT"><div id="setup" hidden><h2>When does week 1 start?</h2><p>The plan runs for four weeks from a Monday.</p><div class="row"><button id="w0"></button><button class="go" id="w1"></button></div></div>
     <h2>Training</h2><div id="plan"></div><div id="sess"></div><button id="newS">Add additional work</button><button id="imp" style="margin-top:8px;width:100%">Import Peloton file</button></section>
-  <section id="paneD" role="tabpanel" aria-labelledby="tabD" hidden><h2>To-dos</h2><ul id="todos" style="margin-top:6px"></ul><p class="mut" id="noTodo" hidden style="margin-top:12px">No to-dos for this day yet. Set one to repeat if you do it every day.</p>
+  <section id="paneD" hidden><h2>To-dos</h2><ul id="todos" style="margin-top:6px"></ul><p class="mut" id="noTodo" hidden style="margin-top:12px">No to-dos for this day yet. Set one to repeat if you do it every day.</p>
     <form id="add"><div class="row"><input id="title" aria-label="New to-do" placeholder="Add a to-do" maxlength="200" autocomplete="off"><button class="go">Add</button></div><div id="rep"></div></form></section>
+<section id="paneC" hidden><div class="row sp"><h2 id="cM"></h2><div class="row"><button id="cP" aria-label="Previous month">‹</button><button id="cN" aria-label="Next month">›</button></div></div>
+    <div id="cG"></div><p id="cS" class="mut" role="status"></p>
+    <ul id="cL"><li><i class="g">✓</i>All training and to-dos done</li><li><i class="y">~</i>Partly done, or 30 minutes of activity or more</li><li><i class="r">✕</i>Nothing done</li><li><i class="n">–</i>Rest day with no to-dos</li></ul></section>
+  <section id="paneA" hidden><h2>Sync</h2><p id="sy" role="status"></p><div class="row" style="margin-top:12px"><button id="bk">Save a backup</button><label class="fb">Restore a backup<input type="file" id="rs" accept=".json,application/json"></label><button id="out">Sign out</button></div><p class="mut" id="rM" role="status" style="margin-top:8px"></p></section>
 </main>
-<section class="w all"><details id="whole"><summary>The four weeks</summary><div class="wks" id="wks"></div><button id="chg" style="margin-top:14px">Change start date</button></details>
-<details><summary>Account and backup</summary><p id="sy" role="status"></p><div class="row" style="margin-top:12px"><button id="bk">Save a backup</button><label class="fb">Restore a backup<input type="file" id="rs" accept=".json,application/json"></label><button id="out">Sign out</button></div><p class="mut" id="rM" role="status" style="margin-top:8px"></p></details></section>
+<section class="w all" id="allT"><details id="whole"><summary>The four weeks</summary><div class="wks" id="wks"></div><button id="chg" style="margin-top:14px">Change start date</button></details>
+</section>
 <style>
 #warn{background:var(--ink);color:var(--bg);padding-block:8px}#warn button{background:none;text-decoration:underline}
 .fb{background:var(--soft);border-radius:8px;min-height:44px;padding:0 16px;display:flex;align-items:center;font-weight:600;cursor:pointer;position:relative}.fb input{position:absolute;inset:0;opacity:0;cursor:pointer}.fb:focus-within{outline:3px solid var(--act)}
@@ -94,7 +104,7 @@ summary::after{content:"+";margin-left:auto;font-size:22px}[open]>summary::after
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);padding:20px;overflow-y:auto}
 dialog::backdrop{background:#1f1210a8}
 dialog form{display:grid;gap:16px}dialog label{display:grid;gap:5px;font-weight:500}input[type=date]{appearance:none}
-#toast{position:fixed;inset:auto 16px calc(84px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:12px;align-items:center;min-height:52px;z-index:9}
+#toast{position:fixed;inset:auto 16px calc(20px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:12px;align-items:center;min-height:52px;z-index:9}
 #toast button{background:none;color:inherit;text-decoration:underline}
 </style>
 <dialog id="dT"><form id="fT"><h2>Edit to-do</h2><label>To-do<input id="tT" maxlength="200" required></label><div id="repT"></div>
@@ -116,13 +126,14 @@ select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid 
   <p id="iM" role="status" hidden></p><div id="iL"></div>
   <div class="row" style="justify-content:flex-end"><button type="button" data-x>Cancel</button><button class="go" id="iG" hidden>Import</button></div></form></dialog>
 <style>
-#tabs{position:fixed;inset:auto 0 0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#tabs>div{max-width:760px;margin:auto;display:grid;grid-template-columns:1fr 1fr}
-#tabs button{background:none;border-radius:0;min-height:64px;display:flex;gap:9px;align-items:center;justify-content:center;font-size:17px;color:var(--mut);border-top:4px solid transparent}
-#tabs [aria-selected=true]{color:var(--ink);border-color:var(--track)}#tabs button:focus-visible{outline-offset:-4px}
-#tabs b{background:var(--soft);color:var(--ink);border-radius:99px;min-width:26px;padding:1px 8px;font-size:14px}#tabs [aria-selected=true] b{background:var(--track);color:#fff}
+#menuD{position:fixed;inset:0 auto 0 0;margin:0;width:min(310px,84vw);max-width:none;height:100%;max-height:none;border-radius:0;padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px calc(14px + env(safe-area-inset-left,0px));animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(-100%)}}
+#menuD h2{font-size:40px;color:light-dark(var(--track),#ff9c87);padding:0 12px}#menuD nav{display:grid;gap:4px;margin-top:18px}
+#menuD nav button{display:flex;align-items:center;justify-content:space-between;background:none;font-size:18px;min-height:52px;padding:0 12px;text-align:left}
+#menuD nav [aria-current]{background:var(--track);color:#fff}#menuD b{background:var(--soft);color:var(--ink);border-radius:99px;min-width:28px;padding:1px 9px;font-size:14px;text-align:center}
+#menuX{background:none;padding:0 12px;margin-top:18px;color:var(--act)}
 </style>
-<nav id="tabs"><div role="tablist" aria-label="Pages"><button id="tabT" role="tab" aria-controls="paneT" aria-selected="true">Training<b id="nT" hidden></b></button><button id="tabD" role="tab" aria-controls="paneD" aria-selected="false">To-dos<b id="nD" hidden></b></button></div></nav>
+<dialog id="menuD" aria-label="Menu"><h2>Forge</h2><nav><button data-go="T">Training<b id="nT" hidden></b></button><button data-go="D">To-dos<b id="nD" hidden></b></button><button data-go="C">Calendar</button><button data-go="A">Account and backup</button></nav><button id="menuX">Close</button></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script>
@@ -294,11 +305,16 @@ $('fI').onsubmit=async e=>{e.preventDefault();if(!imp.length||!ok())return;const
 // drawing
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 function draw(){const f=document.activeElement?.id,n=now(),w=week(sel),b=blocks(sel),l=list(sel).sort((a,b)=>a.at-b.at);
-  $('wk').textContent=w>=1&&w<=4?`Week ${w} of 4`:'Your training plan';$('day').textContent=fmt(sel,{weekday:'long'});
-  $('date').textContent=(sel===n?'Today, ':'')+fmt(sel,{day:'numeric',month:'long',...(sel.slice(0,4)!==n.slice(0,4)&&{year:'numeric'})});$('today').hidden=sel===n;
-  const bd=b.filter(x=>bDone(x,sel)).length,ld=l.filter(t=>isDone(t,sel)).length,T=tab==='T',all=T?b.length:l.length,c=T?bd:ld;
-  for(const[k,left]of[['T',b.length-bd],['D',l.length-ld]]){const e=$('n'+k);e.hidden=!left;e.textContent=left;e.setAttribute('aria-label',left+' left');$('tab'+k).setAttribute('aria-selected',tab===k);$('pane'+k).hidden=tab!==k}$('whole').hidden=!T;
-  $('bar').style.width=(all?c/all*100:0)+'%';$('count').textContent=all?(c===all?'Everything done':c+' of '+all+' done'):!T?'No to-dos':w>=1&&w<=4?'Rest day':'Nothing planned';
+  const T=tab==='T',dayPage=T||tab==='D',inPlan=w>=1&&w<=4;
+  $('day').textContent=dayPage?fmt(sel,{weekday:'long'}):tab==='C'?'Calendar':'Account';
+  $('date').textContent=dayPage?(sel===n?'Today, ':'')+fmt(sel,{day:'numeric',month:'long',...(sel.slice(0,4)!==n.slice(0,4)&&{year:'numeric'})})+(inPlan?`, week ${w} of 4`:''):tab==='C'?'Your days at a glance':'Sync, backup and sign-out';
+  $('dnav').hidden=$('lane').hidden=!dayPage;$('today').hidden=sel===n;
+  const bd=b.filter(x=>bDone(x,sel)).length,ld=l.filter(t=>isDone(t,sel)).length,all=T?b.length:l.length,c=T?bd:ld;
+  for(const[k,left]of[['T',b.length-bd],['D',l.length-ld]]){const e=$('n'+k);e.hidden=!left;e.textContent=left;e.setAttribute('aria-label',left+' left')}
+  for(const k of 'TDCA')$('pane'+k).hidden=tab!==k;$('allT').hidden=!T;
+  document.querySelectorAll('[data-go]').forEach(e=>e.dataset.go===tab?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
+  $('bar').style.width=(all?c/all*100:0)+'%';$('count').textContent=all?(c===all?'Everything done':c+' of '+all+' done'):!T?'No to-dos':inPlan?'Rest day':'Nothing planned';
+  if(tab==='C')drawCal();
   $('setup').hidden=!!cfg.start||!ready.plan;for(const[i,k]of[[0,'w0'],[7,'w1']])$(k).textContent=(i?'Next week, ':'This week, ')+fmt(plus(mon(n),i),{day:'numeric',month:'short'});
   put($('plan'),planUI(sel));for(const i of $('plan').querySelectorAll('[data-k]')){const x=b.find(x=>x.id===i.dataset.k);i.checked=x?bDone(x,sel):tk(i.dataset.k,sel);i.indeterminate=false}
   put($('sess'),ses.filter(s=>s.date===sel).map(s=>`<button class="ses" data-s="${esc(s.id)}"><b>${esc(s.type)}</b>\n<span class="mut">${esc(['Additional work',s.min?s.min+' min':''].filter(Boolean).join(' · '))}</span>${s.ex?.length?'\n'+esc(s.ex.map(exT).join('\n')):''}${s.note?'\n'+esc(s.note):''}</button>`).join(''));
@@ -309,8 +325,24 @@ function draw(){const f=document.activeElement?.id,n=now(),w=week(sel),b=blocks(
   put($('wks'),cfg.start?`<div><span></span>${DN.map(d=>`<span>${d[0]}</span>`).join('')}</div>`+[0,1,2,3].map(i=>`<div><span>Week ${i+1}</span>${DN.map((x,j)=>{const d=plus(cfg.start,i*7+j),p=PLAN[j],k=p.filter(b=>bDone(b,d)).length;return`<button data-d="${d}" aria-pressed="${d===sel}" class="${p.length&&k===p.length?'f':k?'h':''}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}, ${p.length?k+' of '+p.length+' done':'rest'}">${p.length?dt(d).getDate():'–'}</button>`}).join('')}</div>`).join(''):'<p class="mut">Set a start date to see your four weeks.</p>');
   if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
 $('wks').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;draw();scrollTo(0,0)}};
-const go=k=>{if(tab===k)return;tab=k;draw();scrollTo(0,0)};$('tabT').onclick=()=>go('T');$('tabD').onclick=()=>go('D');
-$('tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const k=tab==='T'?'D':'T';go(k);$('tab'+k).focus()}};
+const go=k=>{$('menuD').close();if(tab===k)return;tab=k;if(k==='C')cal=sel.slice(0,7);draw();scrollTo(0,0)};
+$('menu').onclick=()=>$('menuD').showModal();$('menuX').onclick=()=>$('menuD').close();
+$('menuD').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);else if(e.target===$('menuD')&&e.clientX>$('menuD').getBoundingClientRect().right)$('menuD').close()};
+
+// calendar: green all done, yellow part done or 30+ active minutes, red nothing done, grey rest or before the start
+let cal=sel.slice(0,7);
+const firstDay=()=>[cfg.start,...tasks.map(t=>t.from||t.date),...ses.map(s=>s.date),...Object.values(months).flatMap(m=>Object.keys(m.d||{}))].filter(Boolean).sort()[0];
+function dayState(d,first){const n=now();if(d>n)return'';if(!first||d<first)return'n';
+  const b=blocks(d),l=list(d),total=b.length+l.length,done=b.filter(x=>bDone(x,d)).length+l.filter(t=>isDone(t,d)).length,min=ses.filter(s=>s.date===d).reduce((a,s)=>a+(s.min||0),0);
+  if(total&&done===total)return'g';if(done||min>=30||b.some(x=>ids(x).some(i=>tk(i,d))))return'y';return!total?'n':d===n?'':'r'}
+function drawCal(){const f=firstDay(),n=now(),a=cal+'-01',len=new Date(+cal.slice(0,4),+cal.slice(5),0).getDate(),C={g:0,y:0,r:0};
+  $('cM').textContent=fmt(a,{month:'long',year:'numeric'});
+  const W={g:['✓','all done'],y:['~','partly done'],r:['✕','nothing done'],n:['–','nothing planned'],'':['','']};
+  put($('cG'),DN.map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(dow(a))+[...Array(len)].map((_,i)=>{const d=plus(a,i),s=dayState(d,f);if(s in C)C[s]++;
+    return`<button data-d="${d}" class="${s}${d===n?' now':''}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}${W[s][1]?', '+W[s][1]:''}">${i+1}<small aria-hidden="true">${W[s][0]}</small></button>`}).join(''));
+  $('cS').textContent=C.g+C.y+C.r?`${C.g} complete, ${C.y} partly done, ${C.r} missed`:'Nothing recorded in this month yet.'}
+const calGo=k=>{const d=new Date(+cal.slice(0,4),+cal.slice(5)-1+k,1);cal=iso(d).slice(0,7);draw()};$('cP').onclick=()=>calGo(-1);$('cN').onclick=()=>calGo(1);
+$('cG').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;go('T')}};
 $('prev').onclick=()=>{sel=plus(sel,-1);draw()};$('next').onclick=()=>{sel=plus(sel,1);draw()};$('today').onclick=()=>{sel=now();draw()};
 $('todos').onchange=e=>{const t=tasks.find(t=>t.id===e.target.dataset.t);if(t)tick(t,sel,e.target.checked)};
 $('todos').onclick=e=>{const b=e.target.closest('[data-e]'),t=b&&tasks.find(t=>t.id===b.dataset.e);if(t)openT(t)};
