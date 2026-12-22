@@ -108,7 +108,7 @@ dialog form{display:grid;gap:16px}dialog label{display:grid;gap:5px;font-weight:
 <style>
 select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
 #iF{padding:9px;height:auto}#iF::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:6px;background:var(--act);color:var(--onact);padding:8px 14px;margin-right:12px}
-#iL>div{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}#iL select{margin-top:8px}
+#iL>div{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}#iL select{margin-top:8px}.chk{margin-top:4px;font-size:15px;font-weight:600;color:light-dark(#8c2513,#ffb3a3)}
 </style>
 <dialog id="dI"><form id="fI"><h2>Import Peloton file</h2>
   <div id="iA"><p>On Peloton’s website, open your profile, then Workouts, and tap Download Workouts. Then choose that file here. You can upload your full history each week: anything already imported is skipped.</p></div>
@@ -256,17 +256,26 @@ function when(v){const m=v.match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::\d\d
 const hash=t=>{let h=5381,g=52711;for(const c of t){h=(h*33^c.charCodeAt(0))>>>0;g=(g*31^c.charCodeAt(0))>>>0}return'p'+h.toString(36)+g.toString(36)};
 function rowsOf(t){const a=csv(t),H=(a.shift()||[]).map(x=>x.trim()),col=re=>H.findIndex(h=>re.test(h)),C={t:col(/^workout timestamp/i),l:col(/^length/i),d:col(/discipline/i),n:col(/^title$/i),i:col(/^instructor/i),k:col(/^distance/i)};
   if(C.t<0||C.d<0)return null;const g=(r,i)=>i<0?'':(r[i]||'').trim(),u=(H[C.k]?.match(/\((\w+)\)/)||[])[1]||'';
-  return a.map(r=>{const w=when(g(r,C.t));if(!w)return null;const km=num(g(r,C.k)),disc=g(r,C.d);return{...w,id:hash(g(r,C.t)+'|'+g(r,C.n)+'|'+disc),disc,title:g(r,C.n)||disc||'Workout',min:Math.round(num(g(r,C.l))||0),who:g(r,C.i),dist:km?km+' '+u:''}}).filter(Boolean)}
+  return a.map(r=>{const w=when(g(r,C.t));if(!w)return null;const km=num(g(r,C.k)),disc=g(r,C.d);const row={...w,id:hash(g(r,C.t)+'|'+g(r,C.n)+'|'+disc),disc,plain:plain(g(r,C.n))};row.splus=row.plain&&isStr(row);return{...row,title:row.splus?'Strength+ workout':g(r,C.n)||disc||'Workout',min:Math.round(num(g(r,C.l))||0),who:g(r,C.i),dist:km?km+' '+u:''}}).filter(Boolean)}
+// Strength+ workouts arrive with only their length as a name, such as "30 min".
+const plain=t=>!t.replace(/peloton|just work ?out|strength|training|workout|minutes?|mins?|\d+|[^\p{L}]/giu,'').trim();
+const isStr=r=>/strength|gym/i.test(r.disc)||!r.disc&&r.plain;
 const WANT={'mon.day1':/day\s*1\b|fundamental strength/i,'thu.day3':/day\s*3\b/i,'fri.day5':/day\s*5\b|unilateral strength/i,'wed.run':/norwegian/i};
 const slots=d=>{const w=week(d);return w>=1&&w<=4?PLAN.flatMap((p,i)=>p.filter(b=>b.pel).map(b=>({b,d:plus(mon(d),i)}))):[]};
 function guess(rows){const taken=new Set(Object.values(cfg.imp||{}));const give=(r,s)=>{r.to=s.b.id+'|'+s.d;taken.add(r.to)},free=s=>!taken.has(s.b.id+'|'+s.d);
   for(const r of rows){const s=slots(r.date).find(s=>WANT[s.b.id]?.test(r.title)&&free(s));r.to='add';if(s)give(r,s)}
-  const fit=(r,b)=>{if(/run/.test(b.id))return/^(outdoor |tread )?run/i.test(r.disc)?r.min+1:0;const p=parseInt(b.sub),mob=b.id==='thu.day3',ok=(mob?/stretch|yoga|mobil/i.test(r.disc)||/mobil/i.test(r.title):/strength/i.test(r.disc))&&r.min>=p/2&&r.min<=p*2;return ok?100-Math.abs(r.min-p):0};
+  const fit=(r,b)=>{if(/run/.test(b.id))return/^(outdoor |tread )?run/i.test(r.disc)?r.min+1:0;const p=parseInt(b.sub),near=100-Math.abs(r.min-p);
+    if(b.id==='thu.day3')return(/stretch|yoga|mobil/i.test(r.disc)||/mobil/i.test(r.title))&&r.min>=p/2&&r.min<=p*2?near+100:r.splus&&r.min>=10&&r.min<=22?near:0;
+    return isStr(r)&&r.min>=(r.splus?20:p/2)&&r.min<=p*2?near:0};
   for(const d of new Set(rows.map(r=>r.date)))for(const s of slots(d).filter(s=>s.d===d&&free(s))){const best=rows.filter(r=>r.date===d&&r.to==='add'&&fit(r,s.b)).sort((a,b)=>fit(b,s.b)-fit(a,s.b))[0];if(best)give(best,s)}
+  // Strength+ done on another day: suggest the open plan day that week with the closest length, marked as a guess.
+  for(const r of rows.filter(r=>r.splus&&r.to==='add')){const gap=s=>Math.abs(r.min-parseInt(s.b.sub)),away=s=>Math.abs(dt(s.d)-dt(r.date)),
+    s=slots(r.date).filter(s=>/day\d/.test(s.b.id)&&s.d!==r.date&&s.d<=now()&&free(s)&&!tk(s.b.id,s.d)&&gap(s)<=7).sort((a,b)=>gap(a)-gap(b)||away(a)-away(b))[0];
+    if(s){give(r,s);r.chk=true}}
   return rows}
 const impMsg=t=>{$('iM').hidden=!t;$('iM').textContent=t};
 function impUI(){$('iA').hidden=!!imp.length;$('iG').hidden=!imp.length;
-  $('iL').innerHTML=imp.map((r,i)=>`<div><b>${esc(r.title)}</b><p class="mut">${esc([fmt(r.date,{weekday:'short',day:'numeric',month:'short'}),r.disc,r.min?r.min+' min':'',r.dist].filter(Boolean).join(' · '))}</p><select data-i="${i}" aria-label="What to do with ${esc(r.title)}">${slots(r.date).map(s=>{const v=s.b.id+'|'+s.d;return`<option value="${v}"${r.to===v?' selected':''}>Check off ${DN[dow(s.d)]}: ${esc(s.b.name)}</option>`}).join('')}<option value="add"${r.to==='add'?' selected':''}>Additional work</option><option value="skip"${r.to==='skip'?' selected':''}>Don’t import</option></select></div>`).join('')}
+  $('iL').innerHTML=imp.map((r,i)=>`<div><b>${esc(r.title)}</b><p class="mut">${esc([fmt(r.date,{weekday:'short',day:'numeric',month:'short'}),r.disc,r.min?r.min+' min':'',r.dist].filter(Boolean).join(' · '))}</p>${r.chk?'<p class="chk">Please check: this was done on a different day, so the match is a guess.</p>':''}<select data-i="${i}" aria-label="What to do with ${esc(r.title)}">${slots(r.date).map(s=>{const v=s.b.id+'|'+s.d;return`<option value="${v}"${r.to===v?' selected':''}>Check off ${DN[dow(s.d)]}: ${esc(s.b.name)}</option>`}).join('')}<option value="add"${r.to==='add'?' selected':''}>Additional work</option><option value="skip"${r.to==='skip'?' selected':''}>Don’t import</option></select></div>`).join('')}
 function openI(){imp=[];$('iF').value='';impMsg('');impUI();show('I')}
 $('imp').onclick=()=>{if(ok())openI()};
 $('iL').onchange=e=>{const i=e.target.dataset.i;if(i)imp[i].to=e.target.value};
