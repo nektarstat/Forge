@@ -62,7 +62,7 @@ $('out').onclick=async()=>{const b=$('out');if(queue().length&&b.dataset.sure!==
   queue().forEach(o=>del(o.k));del(cacheKey());del('tt:user');await sb.auth.signOut({scope:'local'}).catch(()=>{});location.reload()};
 
 // backup
-$('bk').onclick=async()=>{const name='training-backup-'+new Date().toLocaleDateString('sv')+'.json',f=new File([JSON.stringify({app:'training-and-to-dos',docs:view()},null,1)],name,{type:'application/json'});
+$('bk').onclick=async()=>{const name='forge-backup-'+new Date().toLocaleDateString('sv')+'.json',f=new File([JSON.stringify({app:'forge',docs:view()},null,1)],name,{type:'application/json'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
 $('rs').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text()).docs}catch{}
