@@ -1,4 +1,4 @@
-# Training and to-dos
+# Forge
 
 A personal page for each day's training and to-dos, synced between devices.
 The code here is public. Your check-offs and to-dos are not: they sit in your own Supabase database, readable only after you sign in.
