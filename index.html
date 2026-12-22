@@ -75,9 +75,9 @@ summary::after{content:"+";margin-left:auto;font-size:22px}[open]>summary::after
 <div id="warn" hidden><div class="w row sp"><span id="warnT"></span><button id="warnB">Try again</button></div></div>
 <p id="msg" role="status"><span class="w" style="display:block">Loading your saved days…</span></p>
 <main class="w two">
-  <section id="pT" role="tabpanel" aria-labelledby="tabT"><div id="setup" hidden><h2>When does week 1 start?</h2><p>The plan runs for four weeks from a Monday.</p><div class="row"><button id="w0"></button><button class="go" id="w1"></button></div></div>
+  <section id="paneT" role="tabpanel" aria-labelledby="tabT"><div id="setup" hidden><h2>When does week 1 start?</h2><p>The plan runs for four weeks from a Monday.</p><div class="row"><button id="w0"></button><button class="go" id="w1"></button></div></div>
     <h2>Training</h2><div id="plan"></div><div id="sess"></div><button id="newS">Add additional work</button><button id="imp" style="margin-top:8px;width:100%">Import Peloton file</button></section>
-  <section id="pD" role="tabpanel" aria-labelledby="tabD" hidden><h2>To-dos</h2><ul id="todos" style="margin-top:6px"></ul><p class="mut" id="noTodo" hidden style="margin-top:12px">No to-dos for this day yet. Set one to repeat if you do it every day.</p>
+  <section id="paneD" role="tabpanel" aria-labelledby="tabD" hidden><h2>To-dos</h2><ul id="todos" style="margin-top:6px"></ul><p class="mut" id="noTodo" hidden style="margin-top:12px">No to-dos for this day yet. Set one to repeat if you do it every day.</p>
     <form id="add"><div class="row"><input id="title" aria-label="New to-do" placeholder="Add a to-do" maxlength="200" autocomplete="off"><button class="go">Add</button></div><div id="rep"></div></form></section>
 </main>
 <section class="w all"><details id="whole"><summary>The four weeks</summary><div class="wks" id="wks"></div><button id="chg" style="margin-top:14px">Change start date</button></details>
@@ -122,7 +122,7 @@ select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid 
 #tabs [aria-selected=true]{color:var(--ink);border-color:var(--track)}#tabs button:focus-visible{outline-offset:-4px}
 #tabs b{background:var(--soft);color:var(--ink);border-radius:99px;min-width:26px;padding:1px 8px;font-size:14px}#tabs [aria-selected=true] b{background:var(--track);color:#fff}
 </style>
-<nav id="tabs"><div role="tablist" aria-label="Pages"><button id="tabT" role="tab" aria-controls="pT" aria-selected="true">Training<b id="nT" hidden></b></button><button id="tabD" role="tab" aria-controls="pD" aria-selected="false">To-dos<b id="nD" hidden></b></button></div></nav>
+<nav id="tabs"><div role="tablist" aria-label="Pages"><button id="tabT" role="tab" aria-controls="paneT" aria-selected="true">Training<b id="nT" hidden></b></button><button id="tabD" role="tab" aria-controls="paneD" aria-selected="false">To-dos<b id="nD" hidden></b></button></div></nav>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script>
@@ -297,7 +297,7 @@ function draw(){const f=document.activeElement?.id,n=now(),w=week(sel),b=blocks(
   $('wk').textContent=w>=1&&w<=4?`Week ${w} of 4`:'Your training plan';$('day').textContent=fmt(sel,{weekday:'long'});
   $('date').textContent=(sel===n?'Today, ':'')+fmt(sel,{day:'numeric',month:'long',...(sel.slice(0,4)!==n.slice(0,4)&&{year:'numeric'})});$('today').hidden=sel===n;
   const bd=b.filter(x=>bDone(x,sel)).length,ld=l.filter(t=>isDone(t,sel)).length,T=tab==='T',all=T?b.length:l.length,c=T?bd:ld;
-  for(const[k,left]of[['T',b.length-bd],['D',l.length-ld]]){const e=$('n'+k);e.hidden=!left;e.textContent=left;e.setAttribute('aria-label',left+' left');$('tab'+k).setAttribute('aria-selected',tab===k);$('p'+k).hidden=tab!==k}$('whole').hidden=!T;
+  for(const[k,left]of[['T',b.length-bd],['D',l.length-ld]]){const e=$('n'+k);e.hidden=!left;e.textContent=left;e.setAttribute('aria-label',left+' left');$('tab'+k).setAttribute('aria-selected',tab===k);$('pane'+k).hidden=tab!==k}$('whole').hidden=!T;
   $('bar').style.width=(all?c/all*100:0)+'%';$('count').textContent=all?(c===all?'Everything done':c+' of '+all+' done'):!T?'No to-dos':w>=1&&w<=4?'Rest day':'Nothing planned';
   $('setup').hidden=!!cfg.start||!ready.plan;for(const[i,k]of[[0,'w0'],[7,'w1']])$(k).textContent=(i?'Next week, ':'This week, ')+fmt(plus(mon(n),i),{day:'numeric',month:'short'});
   put($('plan'),planUI(sel));for(const i of $('plan').querySelectorAll('[data-k]')){const x=b.find(x=>x.id===i.dataset.k);i.checked=x?bDone(x,sel):tk(i.dataset.k,sel);i.indeterminate=false}
